@@ -121,6 +121,9 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--ink-soft);min-height:36px}
 .chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--surface-2)}
+.chip.sel{padding:0 4px 0 13px;gap:4px}
+.chip.sel select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:13px;padding:7px 22px 7px 0;min-height:34px;max-width:46vw;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 50%,calc(100% - 6px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.chip.sel.busy{border-color:var(--felt);color:var(--felt)}
 .chip .dot{width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.35}
 .chip[aria-pressed="true"] .dot{opacity:1}
 .chip.rh[aria-pressed="true"] .dot{background:var(--rh)}
@@ -215,6 +218,23 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
         </div>
       </div>
       <div class="chips" role="group" aria-label="Tuỳ chọn">
+        <label class="chip sel" id="instChip" for="inst">Tiếng đàn
+          <select id="inst" aria-label="Chọn tiếng đàn">
+            <option value="synth">Piano tổng hợp (không cần mạng)</option>
+            <option value="grand">Grand Piano</option>
+            <option value="sf:acoustic_grand_piano">Piano acoustic</option>
+            <option value="sf:bright_acoustic_piano">Piano sáng</option>
+            <option value="ep:CP80">Piano điện CP80</option>
+            <option value="ep:WurlitzerEP200">Piano điện Wurlitzer</option>
+            <option value="ep:PianetT">Piano điện Pianet T</option>
+            <option value="ep:TX81Z">Piano điện TX81Z</option>
+            <option value="sf:electric_piano_1">Electric Piano 1</option>
+            <option value="sf:harpsichord">Harpsichord</option>
+            <option value="sf:church_organ">Organ nhà thờ</option>
+            <option value="sf:vibraphone">Vibraphone</option>
+            <option value="sf:music_box">Hộp nhạc</option>
+          </select>
+        </label>
         <button class="chip rh" id="cRH" aria-pressed="true"><span class="dot"></span>Tay phải</button>
         <button class="chip lh" id="cLH" aria-pressed="true"><span class="dot"></span>Tay trái</button>
         <button class="chip" id="cSound" aria-pressed="true"><span class="dot"></span>Tiếng mẫu</button>
@@ -445,7 +465,42 @@ function ensureAudio(){
   }
   if(ac.state !== 'running') ac.resume();
 }
+let inst = null, instKey = 'synth';
+const SMPLR_URL = 'https://cdn.jsdelivr.net/npm/smplr@1.3.0/dist/index.mjs';
+let smplrP = null, instToken = 0;
+async function setInstrument(key, quiet){
+  const tok = ++instToken, chip = $('#instChip');
+  if(inst){ try{ inst.stop(); }catch(e){} }
+  inst = null; instKey = 'synth';
+  $('#inst').value = key;
+  if(key === 'synth'){ store.set('ptp:inst', key); return; }
+  try{
+    ensureAudio();
+    chip.classList.add('busy');
+    smplrP = smplrP || import(SMPLR_URL);
+    const m = await smplrP;
+    const opt = { destination: master, volume: 100 };
+    let i;
+    if(key === 'grand') i = m.SplendidGrandPiano(ac, opt);
+    else if(key.startsWith('ep:')) i = m.ElectricPiano(ac, {...opt, instrument: key.slice(3)});
+    else i = m.Soundfont(ac, {...opt, instrument: key.slice(3)});
+    await (i.ready || i.load);
+    if(tok !== instToken){ try{ i.stop(); }catch(e){} return; }
+    inst = i; instKey = key; store.set('ptp:inst', key);
+    if(!quiet) toast('Đã chọn tiếng đàn');
+  }catch(err){
+    console.error(err);
+    if(tok === instToken){
+      $('#inst').value = 'synth';
+      toast('Không tải được tiếng đàn này (cần mạng). Đang dùng piano tổng hợp.');
+    }
+  }finally{ if(tok === instToken) chip.classList.remove('busy'); }
+}
 function playNote(midi, when, durSec){
+  if(inst){
+    try{ inst.start({note: midi, time: when, duration: Math.max(.09, durSec), velocity: 84}); }catch(e){}
+    return;
+  }
   const f = 440*Math.pow(2,(midi-69)/12);
   const o = ac.createOscillator(); o.setPeriodicWave(wave); o.frequency.value = f;
   const lp = ac.createBiquadFilter(); lp.type='lowpass';
@@ -473,6 +528,7 @@ function click(when, accent){
 }
 function silenceAll(){
   if(!ac) return; const now = ac.currentTime;
+  if(inst){ try{ inst.stop(); }catch(e){} }
   voices.splice(0).forEach(v=>{ try{ v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0,now,.015); v.o.stop(now+.08); }catch(e){} });
 }
 
@@ -627,6 +683,9 @@ function resetIdx(p){ evIdx = firstIdx(events, p); clIdx = firstIdx(clicks, p); 
 async function play(){
   if(!steps.length) return;
   ensureAudio();
+  if(!inst && $('#inst').value !== 'synth' && !$('#instChip').classList.contains('busy')){
+    await setInstrument($('#inst').value, true);
+  }
   if(pos >= total - 1e-3) pos = 0;
   if(S.loop){ const L = loopBounds(); if(pos < L.start - 1e-6 || pos >= L.end - 1e-6) pos = L.start; }
   startPos = pos;
@@ -854,6 +913,7 @@ function toggleHand(h){
 }
 $('#cRH').onclick = () => toggleHand('R');
 $('#cLH').onclick = () => toggleHand('L');
+$('#inst').addEventListener('change', e => setInstrument(e.target.value));
 $('#cSound').onclick = () => { S.sound = !S.sound; if(!S.sound) silenceAll(); saveSettings(); syncButtons(); };
 $('#cMetro').onclick = () => { S.metro = !S.metro; saveSettings(); syncButtons(); };
 $('#cCount').onclick = () => { S.count = !S.count; saveSettings(); syncButtons(); };
@@ -883,6 +943,7 @@ document.addEventListener('keydown', e => {
 
 readColors();
 renderLibrary();
+{ const k = store.get('ptp:inst', 'synth'); if(k !== 'synth' && [...$('#inst').options].some(o=>o.value===k)) $('#inst').value = k; }
 </script>
 
 </body>
