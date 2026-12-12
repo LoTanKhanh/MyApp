@@ -453,17 +453,32 @@ $('#file').addEventListener('change', async e => {
 /* ================= Audio engine ================= */
 let ac = null, master = null, wave = null;
 const voices = [];
-function ensureAudio(){
-  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
-  if(!ac){
+function buildAudio(){
     ac = new (window.AudioContext||window.webkitAudioContext)();
+    ac.onstatechange = () => { if(playing && ac.state !== 'running'){ pause(); toast('Âm thanh bị ngắt. Bấm Play lại để chơi tiếp.'); } };
     const comp = ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4;
     master = ac.createGain(); master.gain.value = 0.7; master.connect(comp); comp.connect(ac.destination);
     const real = new Float32Array([0,1,.55,.28,.16,.1,.06,.035,.02]);
     wave = ac.createPeriodicWave(real, new Float32Array(real.length));
     const b = ac.createBuffer(1,1,22050), src = ac.createBufferSource(); src.buffer=b; src.connect(ac.destination); src.start(0);
-  }
-  if(ac.state !== 'running') ac.resume();
+}
+function ensureAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+  if(!ac) buildAudio();
+  if(ac.state !== 'running') ac.resume().catch(()=>{});
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function audioReady(){
+  ensureAudio();
+  if(ac.state === 'running') return true;
+  await Promise.race([ac.resume().catch(()=>{}), sleep(600)]);
+  if(ac.state === 'running') return true;
+  // the audio engine is stuck: build a fresh one inside the same tap
+  try{ ac.onstatechange = null; ac.close(); }catch(e){}
+  ac = null; inst = null; instKey = 'synth';
+  buildAudio();
+  await Promise.race([ac.resume().catch(()=>{}), sleep(800)]);
+  return ac.state === 'running';
 }
 let inst = null, instKey = 'synth';
 const SMPLR_URL = 'https://cdn.jsdelivr.net/npm/smplr@1.3.0/dist/index.mjs';
@@ -682,7 +697,10 @@ function scrollToCursor(){
 function resetIdx(p){ evIdx = firstIdx(events, p); clIdx = firstIdx(clicks, p); }
 async function play(){
   if(!steps.length) return;
-  ensureAudio();
+  if(!(await audioReady())){
+    toast('iPad đang chặn âm thanh. Tắt nút Im lặng rồi bấm Play lần nữa.');
+    return;
+  }
   if(!inst && $('#inst').value !== 'synth' && !$('#instChip').classList.contains('busy')){
     await setInstrument($('#inst').value, true);
   }
@@ -772,9 +790,14 @@ function setView(v, quiet){
 function rerender(){
   if(!osmd || !steps.length) return;
   const keep = playing ? posAt(ac.currentTime) : pos;
-  applyVisibility(); osmd.Zoom = S.zoom; osmd.render();
-  buildTimeline(); resetIdx(Math.max(keep, 0));
-  osmd.cursor.reset(); osmd.cursor.show(); curStep = 0; setCursorStep(stepAt(Math.max(0,keep)));
+  try{
+    applyVisibility(); osmd.Zoom = S.zoom; osmd.render();
+    buildTimeline(); resetIdx(Math.max(keep, 0));
+    osmd.cursor.reset(); osmd.cursor.show(); curStep = 0; setCursorStep(stepAt(Math.max(0,keep)));
+  }catch(err){
+    console.error(err);
+    pause(); openSong(song);
+  }
 }
 
 /* ================= Canvas drawing ================= */
@@ -879,6 +902,9 @@ function drawStrip(p){
 /* ================= Frame loop ================= */
 function frame(){
   requestAnimationFrame(frame);
+  try{ frameBody(); }catch(e){ console.error(e); }
+}
+function frameBody(){
   if($('#prac').hidden || !steps.length) return;
   let p = pos;
   if(playing){
@@ -889,7 +915,7 @@ function frame(){
       const beatNo = Math.round(barQ/beatQ) - beatsLeft + 1;
       cnt.hidden = false; cnt.textContent = String(Math.max(1,beatNo));
     } else cnt.hidden = true;
-    setCursorStep(stepAt(Math.max(startPos, p)));
+    try{ setCursorStep(stepAt(Math.max(startPos, p))); }catch(e){ console.error(e); }
   }
   if(S.view === 'fall') drawFall(p); else drawStrip(Math.max(0, p));
   updateSeekUI();
