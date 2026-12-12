@@ -238,6 +238,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
         <button class="chip rh" id="cRH" aria-pressed="true"><span class="dot"></span>Tay phải</button>
         <button class="chip lh" id="cLH" aria-pressed="true"><span class="dot"></span>Tay trái</button>
         <button class="chip" id="cSound" aria-pressed="true"><span class="dot"></span>Tiếng mẫu</button>
+        <button class="chip" id="cNames" aria-pressed="true"><span class="dot"></span>Tên nốt</button>
         <button class="chip" id="cMetro" aria-pressed="false"><span class="dot"></span>Máy đếm nhịp</button>
         <button class="chip" id="cCount" aria-pressed="true"><span class="dot"></span>Đếm vào 1 ô</button>
         <button class="chip" id="cLoop" aria-pressed="false"><span class="dot"></span>Lặp đoạn</button>
@@ -552,7 +553,7 @@ let osmd = null, song = null;
 let events = [], steps = [], measStart = [], measNums = [], clicks = [], total = 1, staffCount = 2;
 let range = {lo:48, hi:72}, maxDur = 4;
 let bpm = 100, beatQ = 1, barQ = 4;
-const S = { tempo:1, view:'sheet', zoom: innerWidth<600 ? .62 : .9, sound:true, metro:false, count:true, loop:false, la:1, lb:4, R:true, L:true };
+const S = { tempo:1, view:'sheet', zoom: innerWidth<600 ? .62 : .9, sound:true, metro:false, count:true, names:true, loop:false, la:1, lb:4, R:true, L:true };
 let playing = false, pos = 0, anchorPos = 0, anchorAc = 0, startPos = 0;
 let evIdx = 0, clIdx = 0, ciClicks = [], ciIdx = 0, curStep = 0, schedTimer = null, wakeLock = null;
 
@@ -561,7 +562,7 @@ const posAt = t => anchorPos + (t - anchorAc) / spq();
 const acAt = p => anchorAc + (p - anchorPos) * spq();
 
 function settingsKey(){ return 'ptp:'+song.id; }
-function saveSettings(){ store.set(settingsKey(), {tempo:S.tempo, view:S.view, zoom:S.zoom, sound:S.sound, metro:S.metro, count:S.count}); }
+function saveSettings(){ store.set(settingsKey(), {tempo:S.tempo, view:S.view, zoom:S.zoom, sound:S.sound, metro:S.metro, count:S.count, names:S.names}); }
 
 async function openSong(sg){
   song = sg;
@@ -585,6 +586,7 @@ async function openSong(sg){
     applyVisibility();
     osmd.Zoom = S.zoom;
     osmd.render();
+    drawNoteNames();
     buildTimeline();
     osmd.cursor.reset(); osmd.cursor.show(); curStep = 0;
     $('#sheetWrap').scrollTop = 0;
@@ -663,6 +665,53 @@ function buildTimeline(){
   if(!(S.lb >= S.la && S.lb <= nLast)) S.lb = Math.min(S.la + 3, nLast);
   $('#lA').value = S.la; $('#lB').value = S.lb;
   $('#seek').max = total.toFixed(2);
+}
+
+/* ---------- note names on the staff ---------- */
+function drawNoteNames(){
+  const svg = document.querySelector('#osmd svg');
+  if(!svg) return;
+  svg.querySelectorAll('#nn').forEach(n => n.remove());
+  if(!S.names || !osmd || !osmd.GraphicSheet) return;
+  const NS = 'http://www.w3.org/2000/svg', unit = 10; // OSMD already scales the whole drawing by its zoom
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('id','nn');
+  g.setAttribute('font-family','"Be Vietnam Pro",system-ui,sans-serif'); g.setAttribute('font-weight','700');
+  g.setAttribute('text-anchor','middle'); g.setAttribute('pointer-events','none');
+  const size = 13.3, step = size * 1.12;
+  try{
+    for(const row of osmd.GraphicSheet.MeasureList) for(const gm of row){
+      if(!gm || !gm.staffEntries) continue;
+      const staffId = gm.ParentStaff ? gm.ParentStaff.idInMusicSheet : 0;
+      const top = gm.PositionAndShape.AbsolutePosition.y * unit, upper = staffId === 0;
+      const cols = new Map();
+      for(const se of gm.staffEntries) for(const gve of se.graphicalVoiceEntries) for(const gn of gve.notes){
+        const sn = gn.sourceNote;
+        if(!sn || sn.isRest() || !sn.Pitch) continue;
+        if(sn.NoteTie && sn.NoteTie.StartNote !== sn) continue;
+        const midi = Math.round(69 + 12*Math.log2(sn.Pitch.Frequency/440));
+        const x = gn.PositionAndShape.AbsolutePosition.x * unit;
+        const key = Math.round(x);
+        if(!cols.has(key)) cols.set(key, {x, list: []});
+        cols.get(key).list.push(midi);
+      }
+      for(const {x, list} of cols.values()){
+        list.sort((m,n) => m - n);
+        list.forEach((midi, i) => {
+          const t = document.createElementNS(NS, 'text');
+          t.setAttribute('x', x.toFixed(1));
+          const y = (upper ? top - 2.6*unit : top - 1.0*unit) - i*step; // right hand above its staff, left hand in the gap above the bass staff
+          t.setAttribute('y', y.toFixed(1));
+          t.setAttribute('font-size', size.toFixed(1));
+          t.setAttribute('fill', upper ? '#1f55b8' : '#b3590c');
+          t.setAttribute('stroke', '#fdfcf9'); t.setAttribute('stroke-width', (size*.25).toFixed(1));
+          t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke-linejoin','round');
+          t.textContent = SOL[((midi%12)+12)%12];
+          g.appendChild(t);
+        });
+      }
+    }
+  }catch(e){ console.error(e); }
+  svg.appendChild(g);
 }
 
 /* ---------- position helpers ---------- */
@@ -766,9 +815,9 @@ function syncButtons(){
   $('#tBpm').textContent = '♩ = ' + Math.round(bpm*S.tempo);
   $('#tPct').textContent = Math.round(S.tempo*100) + '% tốc độ gốc';
   const set = (id,v)=>$(id).setAttribute('aria-pressed', String(!!v));
-  set('#cRH',S.R); set('#cLH',S.L); set('#cSound',S.sound); set('#cMetro',S.metro); set('#cCount',S.count); set('#cLoop',S.loop);
+  set('#cRH',S.R); set('#cLH',S.L); set('#cSound',S.sound); set('#cMetro',S.metro); set('#cNames',S.names); set('#cCount',S.count); set('#cLoop',S.loop);
   $('#looprow').hidden = !S.loop;
-  $('#zOut').hidden = $('#zIn').hidden = S.view !== 'sheet';
+  $('#zOut').hidden = $('#zIn').hidden = $('#cNames').hidden = S.view !== 'sheet';
 }
 let lastSeekUpdate = 0;
 function updateSeekUI(){
@@ -791,7 +840,7 @@ function rerender(){
   if(!osmd || !steps.length) return;
   const keep = playing ? posAt(ac.currentTime) : pos;
   try{
-    applyVisibility(); osmd.Zoom = S.zoom; osmd.render();
+    applyVisibility(); osmd.Zoom = S.zoom; osmd.render(); drawNoteNames();
     buildTimeline(); resetIdx(Math.max(keep, 0));
     osmd.cursor.reset(); osmd.cursor.show(); curStep = 0; setCursorStep(stepAt(Math.max(0,keep)));
   }catch(err){
@@ -940,6 +989,7 @@ function toggleHand(h){
 $('#cRH').onclick = () => toggleHand('R');
 $('#cLH').onclick = () => toggleHand('L');
 $('#inst').addEventListener('change', e => setInstrument(e.target.value));
+$('#cNames').onclick = () => { S.names = !S.names; saveSettings(); syncButtons(); drawNoteNames(); };
 $('#cSound').onclick = () => { S.sound = !S.sound; if(!S.sound) silenceAll(); saveSettings(); syncButtons(); };
 $('#cMetro').onclick = () => { S.metro = !S.metro; saveSettings(); syncButtons(); };
 $('#cCount').onclick = () => { S.count = !S.count; saveSettings(); syncButtons(); };
