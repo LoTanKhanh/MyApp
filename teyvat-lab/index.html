@@ -961,6 +961,30 @@ function ekSelect(j,i){
  ekChoices=ekChoices.map((old,a)=>a===j?i:old===i?-1:old)
  ekReview()
 }
+// The simulation uses distinct commands for aimed shots and melee charges.
+// Apply conversions only to newly assigned characters and preview every substitution.
+const ekNoCharge=new Set('aino beidou chongyun dehya diluc dori eula freminet gaming kaveh navia razor sayu xinyan linnea'.split(' '))
+function ekAdaptRotation(source,party,changed){
+ const rot=[],notes=new Set()
+ for(const step of source){
+  const [i,a,n]=step
+  if(!changed.has(i)||a==='W'||a==='N'){rot.push([...step]);continue}
+  const k=party[i].k
+  if(!['C','A'].includes(a)){rot.push([i,a,1]);continue}
+  const weapon=DB.c[k].weaponType
+  const last=rot.at(-1),hasNormal=last?.[0]===i&&last[1]==='N'
+  const bow=weapon==='WEAPON_BOW'&&k!=='anastasya'
+  let action=ekNoCharge.has(k)?'N':bow?'A':'C'
+  if(k==='tartaglia'&&a==='C'&&hasNormal)action='C'
+  const prep=action==='C'&&!hasNormal&&(
+    (['WEAPON_SWORD_ONE_HAND','WEAPON_POLE'].includes(weapon)&&!['furina','skirk','arlecchino'].includes(k))
+    ||['prune','shikanoinheizou','wriothesley'].includes(k))
+  if(prep)rot.push([i,'N',1])
+  rot.push([i,action,1])
+  if(action!==a||prep)notes.add(ekName(k)+' · '+tnames[a]+' → '+(prep?'Đánh thường + ':'')+tnames[action].toLowerCase())
+ }
+ return {rot,changes:[...notes]}
+}
 function ekPreview(){
  const party=pp().party.slice(),changed=new Set()
  let count=0
@@ -970,32 +994,32 @@ function ekPreview(){
   if(party[i].k!==m.k)changed.add(i)
   party[i]=m;count++
  })
- return {party,changed,count,dupe:new Set(party.map(m=>ekIdentity(m.k))).size!==4}
+ return {party,changed,count,...ekAdaptRotation(pp().rot,party,changed),dupe:new Set(party.map(m=>ekIdentity(m.k))).size!==4}
 }
 function ekReview(){
  const box=$('#ekApply')
  if(!box)return
  box.parentElement.hidden=!ekChoices.length
  if(!ekChoices.length){box.innerHTML='';return}
- const {party,changed,count,dupe}=ekPreview()
+ const {party,changed,count,dupe,rot,changes}=ekPreview()
  ekChoices.forEach((i,j)=>{
   let card=$('#ekCard'+j),opt=card.querySelector('select')
   card.classList.toggle('picked',i>=0)
   if(opt){for(const o of opt.options)if(+o.value===i&&!o.selected)o.selected=true}
   else {const b=card.querySelector('button');b.classList.toggle('on',i>=0);b.textContent=i>=0?'✓ Đã chọn · Bỏ chọn':'Chọn ô '+(ekSlot+1)}
  })
- const hint=dupe?'Trùng nhân vật. Hãy chọn lại vị trí.':changed.size?'Giữ vòng xoay hiện tại. Kiểm tra lại sau khi đổi người.':count?'Giữ nguyên vòng xoay và đội '+(side?'A':'B')+'.':'Chọn vị trí bên dưới nhân vật cần nhập.'
- box.innerHTML='<div class="ekslot">'+party.map((m,i)=>'<div class="'+(ekChoices.includes(i)?'changed':'')+'">'+img(m.k,32)+'<small>'+esc(ekName(m.k).split(' ').at(-1))+'</small></div>').join('')+'</div><div role="status" class="'+(dupe?'eknotice red':'muted')+'">'+hint+'</div>'+btn('enkaApply',count?'Áp dụng '+count+' build vào đội '+(side?'B':'A'):'Chưa chọn nhân vật','prim wide')
- box.querySelector('button').disabled=!count||dupe
+ const hint=dupe?'Trùng nhân vật. Hãy chọn lại vị trí.':rot.length>120?'Vòng xoay sau khi đổi người vượt 120 bước. Hãy rút ngắn chuỗi.':changes.length?changes.join(' / '):changed.size?'Giữ vòng xoay hiện tại. Kiểm tra lại sau khi đổi người.':count?'Giữ nguyên vòng xoay và đội '+(side?'A':'B')+'.':'Chọn vị trí bên dưới nhân vật cần nhập.'
+ box.innerHTML='<div class="ekslot">'+party.map((m,i)=>'<div class="'+(ekChoices.includes(i)?'changed':'')+'">'+img(m.k,32)+'<small>'+esc(ekName(m.k).split(' ').at(-1))+'</small></div>').join('')+'</div><div role="status" class="'+(dupe||rot.length>120?'eknotice red':changes.length?'eknotice gold':'muted')+'">'+esc(hint)+'</div>'+btn('enkaApply',count?'Áp dụng '+count+' build vào đội '+(side?'B':'A'):'Chưa chọn nhân vật','prim wide')
+ box.querySelector('button').disabled=!count||dupe||rot.length>120
 }
 function ekApply(){
- const {party,changed,count,dupe}=ekPreview()
- if(!count||dupe)return
+ const {party,changed,count,dupe,rot,changes}=ekPreview()
+ if(!count||dupe||rot.length>120)return
  try{
   let t=clone(pp());t.party=party
   if(changed.size){
    t.name=ekName(party[0].k)+' · tùy chỉnh'
-   t.rot=t.rot.map(([i,a,n])=>[i,a,changed.has(i)&&!['N','W'].includes(a)?1:n])
+   t.rot=rot
   }
   let result=validTeam(t)
   ekUndo={side,count,before:clone(pp()),after:JSON.stringify(result)}

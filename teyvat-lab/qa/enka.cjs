@@ -28,6 +28,14 @@ async function checks(){
  let bare=clone(sample);bare.avatarInfoList[0].equipList.length=1;A.equal(enkaParse(bare).builds[0].m.a,'no_set')
  const half=clone(sample);half.avatarInfoList[0].equipList.length=3;A.equal(enkaParse(half).builds[0].m.a2,'two_only')
  const orig=clone(pp());press('enka')
+ const convert=(hero,action='C')=>ekAdaptRotation([[0,action,90],[0,'W',.4],[1,'Q',3]],[{k:hero}],new Set([0]))
+ A.deepEqual(convert('ganyu').rot,[[0,'A',1],[0,'W',.4],[1,'Q',3]])
+ A.deepEqual(convert('anastasya','A').rot[0],[0,'C',1])
+ A.deepEqual(convert('linnea').rot[0],[0,'N',1])
+ A.deepEqual(convert('bennett').rot.slice(0,2),[[0,'N',1],[0,'C',1]])
+ A.deepEqual(ekAdaptRotation([[0,'N',2],[0,'C',1]],[{k:'bennett'}],new Set([0])).rot,[[0,'N',2],[0,'C',1]])
+ A.deepEqual(ekAdaptRotation(orig.rot,orig.party,new Set()).rot,orig.rot)
+
  $('#ekRaw').value=JSON.stringify(sample);press('enkaPaste');A.equal(ekChoices.length,1);A.equal(ekChoices[0],-1)
  A(ekWait(uid)>0);A($('#ekApply button').disabled)
  let opt=$('[data-ek="0"]');opt.options[2].selected=true;opt.onchange()
@@ -65,8 +73,14 @@ async function checks(){
  ekRetryAt=0;press('close')
  if(demo){
   press('enka');$('#ekUID').value=String(demo.uid);fetch=async()=>Response.json(demo);await enkaGet();A(ekRecord.builds.length>=4,ekRecord.errors.join(','))
-  for(let j=0;j<4;j++)ekSelect(j,j)
+  const testParty=['ganyu','bennett','xingqiu','amber']
+  const order=testParty.map(k=>ekRecord.builds.findIndex(b=>b.m.k===k))
+  const hasGanyuTeam=order.every(i=>i>=0)
+  for(let j=0;j<4;j++)ekSelect(hasGanyuTeam?order[j]:j,j)
+  if(hasGanyuTeam)A($('#ekApply').textContent.includes('ngắm bắn'))
+
   press('enkaApply');A.deepEqual(validTeam(pp()),pp())
+  if(hasGanyuTeam){A.equal(pp().rot.filter(s=>s[1]==='A').length,3);A(!pp().rot.some(s=>s[1]==='C'))}
   console.log('Demo',pp().party.map(m=>m.k+' '+m.stat.cr+'%'))
  }
  clearTimeout(toastId);enkaStop();console.log('Enka UI, storage, public fetch, cancellation, rate limit and import checks passed')
