@@ -1,0 +1,57 @@
+const fs=require('fs'),A=require('assert'),{parseHTML}=require('linkedom')
+const file=fs.readFileSync('Genshin-DPS-Lab.html','utf8')
+const scripts=[...file.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(([a,b])=>b)
+const {document,window}=parseHTML(file.replace(scripts[3],''))
+const box=document.getElementById('modal')
+box.showModal=()=>box.open=true;box.close=()=>box.open=false;window.scrollTo=()=>{}
+const storage=()=>{let map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}}
+const localStorage=storage(),sessionStorage=storage()
+const location={hash:'',origin:'',pathname:'',assign(url){this.target=url}}
+const history={replaceState(){location.hash=''}}
+const press=x=>{const el=document.querySelector('[data-go="'+x+'"]');A(el,x);el.click()}
+const demo=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2])):null
+eval(scripts.at(-1)+'\n;('+checks.toString()+')()')
+function checks(){
+ const uid='123456789'
+ const sample={uid,ttl:45,avatarInfoList:[{avatarId:10000021,propMap:{4001:{val:'80'},1002:{val:'5'}},skillLevelMap:{10041:8,10032:7,10017:6},talentIdList:[1,2,3],proudSkillExtraLevelMap:{1:3},
+ equipList:[{itemId:15401,weapon:{level:80,promoteLevel:5,affixMap:{115401:3}}},...Object.keys(ENKA_PIECES).map((equipType,i)=>({flat:{itemType:'ITEM_RELIQUARY',equipType,icon:'UI_RelicIcon_'+[15008,15008,15007,15007,15006][i]+'_4',reliquaryMainstat:{mainPropId:'FIGHT_PROP_'+['HP','ATTACK','ATTACK_PERCENT','ICE_ADD_HURT','CRITICAL'][i],statValue:[4780,311,46.6,46.6,31.1][i]},reliquarySubstats:[{appendPropId:'FIGHT_PROP_CRITICAL_HURT',statValue:7.8}]}}))]}]}
+ A.equal(enkaUID('https://enka.network/u/'+uid+'/'),uid)
+ A.equal(enkaUID('UID: '+uid),uid);A.equal(enkaUID('1234567890'),'1234567890')
+ for(const bad of ['000000000','1234567','x'+uid,'../../','<img>'])A(!enkaUID(bad))
+ A.throws(()=>enkaParse({}));A.throws(()=>enkaParse(sample,'987654321'));A.throws(()=>ekDecode('{'))
+ const rec=enkaParse(sample);A.equal(rec.builds.length,1,rec.errors.join(','))
+ const m=rec.builds[0].m;A.equal(m.k,'amber');A.equal(m.l,80);A.equal(m.asc,80);A.equal(m.wa,80);A.equal(m.c,3);A.equal(m.r,4)
+ A.deepEqual([m.n,m.e,m.q],[8,7,6]);A.equal(m.stat.cd,39);A.equal(m.stat.el,46.6);A.equal(m.goblet,'cryo');A.equal(m.stat.atk,311);A.equal(m.stat.hp,4780)
+ A.equal(m.a,ENKA.sets[15008]);A.equal(m.a2,ENKA.sets[15007])
+ const unsupported=clone(sample);unsupported.avatarInfoList[0].avatarId=99999999;A.equal(enkaParse(unsupported).errors.length,1)
+ let bare=clone(sample);bare.avatarInfoList[0].equipList.length=1;A.equal(enkaParse(bare).builds[0].m.a,'no_set')
+ const half=clone(sample);half.avatarInfoList[0].equipList.length=3;A.equal(enkaParse(half).builds[0].m.a2,'two_only')
+ const orig=clone(pp());press('enka')
+ $('#ekRaw').value=JSON.stringify(sample);press('enkaPaste');A.equal(ekChoices.length,1);A.equal(ekChoices[0],-1)
+ A(ekWait(uid)>0);A($('#ekApply button').disabled)
+ let opt=$('[data-ek="0"]');opt.options[2].selected=true;opt.onchange()
+ A.equal(ekChoices[0],1);A.deepEqual(pp(),orig);press('enkaApply')
+ A.equal(pp().party[1].k,'amber');A(config(pp(),state).includes('cryo%=0.466'));A(config(pp(),state).includes('lvl=80/80'));A.deepEqual(pp(),validTeam(pp()))
+ press('enka');A.deepEqual(ekChoices,[1]);ekSelect(0,2);A($('#ekApply button').disabled)
+ press('close');press('enkaUndo');A.deepEqual(pp(),orig)
+ press('edit:2');press('enkaslot');press('enkaPick:0');press('enkaApply');A.equal(pp().party[2].stat.cd,39)
+ press('edit:2');A.equal(val('goblet'),'cryo');press('editok');A.equal(pp().party[2].stat.cd,39)
+ press('enka');ekReceive(bare);press('enkaApply');A(!config(pp(),state).includes('amber add set='))
+ press('edit:2');press('editok');A.equal(pp().party[2].a,'no_set')
+ press('enka');ekReceive(half);press('enkaApply');A.equal((config(pp(),state).match(/amber add set=/g)||[]).length,1)
+ press('enka');press('enkaForget');A(!ekRecord);A(!localStorage.getItem(ekKey));press('close')
+ const url=new URL(ekHome);location.origin=url.origin;location.pathname=url.pathname
+ press('edit:3');press('enkaslot');$('#ekUID').value=uid;press('enkaGet')
+ A.equal(location.target,ekBridge+'/#uid='+uid);press('close')
+ // Simulate a clean page load returning from the private adapter.
+ state.teams[side]=clone(orig);location.hash='#enka='+Buffer.from(JSON.stringify(sample)).toString('base64');enkaBoot()
+ A.equal(location.hash,'');A.equal(ekSlot,3);A(ekRecord);A.deepEqual(pp(),orig);press('enkaPick:0');press('enkaApply');A.equal(pp().party[3].k,'amber')
+ press('enkaUndo');A.deepEqual(pp(),orig)
+ if(demo){
+  press('enka');ekReceive(demo);A(ekRecord.builds.length>=4,ekRecord.errors.join(','))
+  for(let j=0;j<4;j++)ekSelect(j,j)
+  press('enkaApply');A.deepEqual(validTeam(pp()),pp())
+  console.log('Demo',pp().party.map(m=>m.k+' '+m.stat.cr+'%'))
+ }
+ clearTimeout(toastId);enkaStop();console.log('Enka UI, storage, navigation and import checks passed')
+}

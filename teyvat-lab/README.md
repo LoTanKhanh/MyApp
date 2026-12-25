@@ -2,6 +2,20 @@
 
 Bản HTML dùng trên thiết bị cá nhân. Mở Genshin-DPS-Lab.html trong trình duyệt mới có JavaScript, WebAssembly, Web Worker và DecompressionStream. Tất cả dữ liệu và chương trình đã nằm trong tệp. Bản xem nhanh tệp đính kèm có thể chặn JavaScript.
 
+## Nhập UID trên điện thoại hoặc máy tính
+
+1. Trong Genshin, trưng bày nhân vật và bật hiển thị chi tiết. Trong Teyvat Lab chọn đội A hoặc B, rồi chọn **Nhập UID**. Có thể dán đường dẫn Enka thay cho UID.
+2. Bấm **Lấy dữ liệu**. Bản GitHub Pages chuyển đến trang nhập riêng của chủ ứng dụng, có thể yêu cầu đăng nhập ChatGPT. Chỉ nhập UID Genshin. Không cần mật khẩu HoYoverse. Nếu trang đăng nhập làm mất UID, nhập lại UID trên trang nhập.
+3. Xem tên nhân vật, cấp, cung mệnh, cấp thiên phú gốc, vũ khí và tinh luyện. Mở chi tiết để kiểm tra tổng dòng chính và dòng phụ của những món đang đeo. Không cộng lại tổng chỉ số trong game. Các bộ 4, 2+2, chỉ 2 món và không đủ bộ được xử lý riêng.
+4. Những nhân vật trùng tên trong đội được chọn sẵn. Chọn ô cho nhân vật mới hoặc chọn **Bỏ qua**. Bấm **Áp dụng**, kiểm tra vòng xoay nếu thay người, rồi bấm **Tính DPS**. Dùng **Hoàn tác** ngay trên đội hình nếu cần. Có thể mở riêng một ô rồi chọn **Lấy build từ UID**.
+5. Nếu không có quyền vào trang nhập hoặc mở tệp HTML ngoại tuyến, dùng **Dán dữ liệu hoặc chọn tệp JSON**. Điền UID để hiện liên kết **Mở dữ liệu Enka**, sao chép toàn bộ JSON, quay lại dán và bấm **Đọc JSON**. Hoặc chọn tệp Enka đã lưu.
+
+Ứng dụng dùng [Enka.Network](https://enka.network/) để đọc trưng bày công khai. Trên GitHub Pages, trang nhập riêng nhận UID rồi gọi API Enka. Trang này chỉ chuyển dữ liệu trang bị, cấp nhân vật và kỹ năng về ứng dụng qua phần sau dấu #, không ghi hồ sơ vào cơ sở dữ liệu. Tệp JSON do bạn chọn được xử lý ngay trong trình duyệt. Hồ sơ đọc thành công gần nhất lưu trên thiết bị để dùng lại. Chọn **Quên hồ sơ** để xóa bản ghi này. Các đội đã áp dụng không bị xóa.
+
+Thời gian chờ đồng bộ theo TTL của Enka. Sau khi đổi trang bị trong game cần đợi Enka cập nhật. Chỉ số dòng phụ là giá trị do API cung cấp và có thể được làm tròn. Nếu thiếu mã vũ khí, bộ hoặc thiên phú, app bỏ qua nhân vật và báo lý do. Dữ liệu nhận dạng ở `data/enka-map.json` dùng mã nhân vật, kỹ năng, vũ khí và TDV từ gcsim và genshin-db. Ba mô hình thử nghiệm dùng quy ước mã kỹ năng của nhân vật mới, cần đối chiếu khi có mẫu thực tế.
+
+Kiểm tra sau khi build bằng `node qa/enka.cjs` (cần linkedom). Có thể truyền thêm đường dẫn tệp JSON Enka chứa ít nhất bốn nhân vật được hỗ trợ. Không đưa dữ liệu cá nhân vào repo.
+
 ## Dùng thử
 
 - Chọn Đội A hoặc B. Chạm vào ảnh để thay nhân vật, chọn vũ khí, cấp tinh luyện, cấp kỹ năng và tổng dòng chính, dòng phụ trên năm món TDV. Không cộng chỉ số do hiệu ứng bộ.

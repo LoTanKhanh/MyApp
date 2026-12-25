@@ -58,9 +58,10 @@ function config(t,s){
  let h=DB.c[k],wp=DB.w[w]
  if(!h?.sim||!wp?.sim||!DB.a[a]?.sim||a2&&!DB.a[a2]?.sim)throw Error('Chỉ có dữ liệu tra cứu. Cần chọn lại nhân vật hoặc trang bị.')
  if(h.weaponType!=wp.weaponType)throw Error('Vũ khí không phù hợp với '+h.name)
- lines.push(k+' char lvl='+l+'/'+maxLv(l)+' cons='+c+' talent='+[n,e,q].join(',')+';',k+' add weapon="'+w+'" refine='+r+' lvl='+wl+'/'+Math.min(maxLv(wl),wp.s.promotion.at(-1).maxlevel)+';',k+' add set="'+a+'" count='+(a2?2:4)+';')
- if(a2)lines.push(k+' add set="'+a2+'" count=2;')
- let ss=rows(stat).filter(([key,x])=>x>0).map(([key,x])=>({atkp:'atk%',hpp:'hp%',defp:'def%',phys:'phys%',el:h.el+'%'}[key]||key)+'='+(['hp','atk','def','em'].includes(key)?x:+(x/100).toFixed(6)))
+ lines.push(k+' char lvl='+l+'/'+(m.asc===l?l:maxLv(l))+' cons='+c+' talent='+[n,e,q].join(',')+';',k+' add weapon="'+w+'" refine='+r+' lvl='+wl+'/'+Math.min(m.wa===wl?wl:maxLv(wl),wp.s.promotion.at(-1).maxlevel)+';')
+ if(a!='no_set')lines.push(k+' add set="'+a+'" count='+(a2?2:4)+';')
+ if(a2&&a2!='two_only')lines.push(k+' add set="'+a2+'" count=2;')
+ let ss=rows(stat).filter(([key,x])=>x>0).map(([key,x])=>({atkp:'atk%',hpp:'hp%',defp:'def%',phys:'phys%',el:(m.goblet||h.el)+'%'}[key]||key)+'='+(['hp','atk','def','em'].includes(key)?x:+(x/100).toFixed(6)))
  if(ss.length)lines.push(k+' add stats '+ss.join(' ')+';')
  }
  let first=t.rot.find(x=>x[1]!='W')
