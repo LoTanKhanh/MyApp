@@ -1,5 +1,5 @@
 const fs=require('fs'),A=require('assert')
-const file=fs.readFileSync('Genshin-DPS-Lab.html','utf8')
+const file=fs.readFileSync('index.html','utf8')
 const scripts=[...file.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(([a,b])=>b)
 global.self=globalThis
 const DB=JSON.parse(scripts[0]),cache=new Map(JSON.parse(scripts[1]))

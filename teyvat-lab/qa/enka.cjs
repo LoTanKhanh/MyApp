@@ -1,5 +1,5 @@
 const fs=require('fs'),A=require('assert'),{parseHTML}=require('linkedom')
-const file=fs.readFileSync('Genshin-DPS-Lab.html','utf8')
+const file=fs.readFileSync('index.html','utf8')
 const scripts=[...file.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(([a,b])=>b)
 const {document,window}=parseHTML(file.replace(scripts[3],''))
 const box=document.getElementById('modal')
@@ -27,12 +27,41 @@ async function checks(){
  const unsupported=clone(sample);unsupported.avatarInfoList[0].avatarId=99999999;A.equal(enkaParse(unsupported).errors.length,1)
  let bare=clone(sample);bare.avatarInfoList[0].equipList.length=1;A.equal(enkaParse(bare).builds[0].m.a,'no_set')
  const half=clone(sample);half.avatarInfoList[0].equipList.length=3;A.equal(enkaParse(half).builds[0].m.a2,'two_only')
+ const exact=clone(sample)
+ exact.avatarInfoList[0].equipList[1].reliquary={appendPropIdList:[501033,501033,501033,501032,501032,501032,501244,501243,501241]}
+ exact.avatarInfoList[0].equipList[1].flat.reliquarySubstats=[{appendPropId:'FIGHT_PROP_HP_PERCENT',statValue:29.8},{appendPropId:'FIGHT_PROP_ELEMENT_MASTERY',statValue:60}]
+ const ex=enkaParse(exact).builds[0]
+ A.equal(ex.m.stat.hpp,29.73);A.equal(ex.m.stat.em,60.61)
+ A.deepEqual(ex.pieces[0].notes.slice(1),[[labels.hpp,29.73],[labels.em,60.61]])
+ const fallback=clone(exact)
+ fallback.avatarInfoList[0].equipList[1].reliquary.appendPropIdList.push(999999)
+ const fb=enkaParse(fallback).builds[0]
+ A.equal(fb.m.stat.hpp,29.8);A.equal(fb.m.stat.em,60)
+ const lv20=clone(sample)
+ delete lv20.avatarInfoList[0].propMap[1002];lv20.avatarInfoList[0].propMap[4001]={val:'20'}
+ delete lv20.avatarInfoList[0].equipList[0].weapon.promoteLevel;lv20.avatarInfoList[0].equipList[0].weapon.level=20
+ const m20=enkaParse(lv20).builds[0].m
+ A.equal(m20.asc,20);A.equal(m20.wa,20)
+ const cfg20=config({party:[m20],rot:[[0,'N',1]],dur:20},state)
+ A.equal((cfg20.match(/lvl=20\/20/g)||[]).length,2)
+ const trav=clone(sample)
+ trav.avatarInfoList[0].avatarId=10000007;trav.avatarInfoList[0].skillDepotId=705
+ const travErr=enkaParse(trav).errors
+ A.equal(travErr.length,1);A(travErr[0].startsWith('Lumine · Băng · '),travErr[0])
  const orig=clone(pp());press('enka')
  const convert=(hero,action='C')=>ekAdaptRotation([[0,action,90],[0,'W',.4],[1,'Q',3]],[{k:hero}],new Set([0]))
  A.deepEqual(convert('ganyu').rot,[[0,'A',1],[0,'W',.4],[1,'Q',3]])
  A.deepEqual(convert('anastasya','A').rot[0],[0,'C',1])
  A.deepEqual(convert('linnea').rot[0],[0,'N',1])
  A.deepEqual(convert('bennett').rot.slice(0,2),[[0,'N',1],[0,'C',1]])
+ for(const hero of ['fischl','sandrone','luminecryo']){
+  const res=convert(hero,'H')
+  A.deepEqual(res.rot[0],[0,'E',1])
+  A(res.changes.some(s=>s.includes('Giữ E → kỹ năng')),hero)
+ }
+ A.deepEqual(convert('anastasya','H').rot[0],[0,'H',1])
+ A.equal(convert('anastasya','H').changes.length,0)
+ A.deepEqual(convert('vesna','Q').rot[0],[0,'Q',3])
  A.deepEqual(ekAdaptRotation([[0,'N',2],[0,'C',1]],[{k:'bennett'}],new Set([0])).rot,[[0,'N',2],[0,'C',1]])
  A.deepEqual(ekAdaptRotation(orig.rot,orig.party,new Set()).rot,orig.rot)
 

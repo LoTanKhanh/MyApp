@@ -26,7 +26,7 @@ function show(title,content,ok='',back=''){
 }
 function closeBox(){if(modal.open)modal.close()}
 function change(){remember();closeBox();render()}
-const warns=t=>t.party.some(m=>expIds.includes(m.k)||['epochaladvent','empyreansojourn'].includes(m.a)||['torrentsofspring','silverdawn'].includes(m.w))
+const warns=t=>t.party.some(m=>expIds.includes(m.k)||['epochaladvent','empyreansojourn'].includes(m.a)||['epochaladvent','empyreansojourn'].includes(m.a2)||['torrentsofspring','silverdawn'].includes(m.w))
 const mark=t=>warns(t)?'<span class="tag warn">Thử nghiệm</span>':'<span class="tag good">gcsim</span>'
 function render(){
  topEl.innerHTML='<div class="brand">'+logo+'<div>Teyvat <span>Lab</span></div><b>7.3</b></div><nav>'+rows({team:'Đội hình',vs:'So sánh',lib:'Tra cứu',save:'Đã lưu'}).map(([k,v])=>btn('page:'+k,ic(k,20)+v,page==k?'on':'')).join('')+'</nav><div class="tools">'+btn('help',ic('info',21),'icon','Cách tính và nguồn')+btn('save',ic('save')+'Lưu đội','prim')+'</div>'
@@ -37,8 +37,8 @@ const title=(a,b='')=>'<div class="between title"><h1>'+a+'</h1>'+b+'</div>'
 const tabs=()=>seg(['Đội A','Đội B'],side,'side')
 const mission=()=>esc(state.enemy?DB.e[state.enemy].name:'Mục tiêu thử')+' · Lv.'+state.lvl+' · '+(state.enemy?'Kháng gốc':pct(state.res)+' kháng')+(state.targets>1?' ×'+state.targets:'')
 function hero(m,i){
- let v=DB.c[m.k]
- return btn('edit:'+i,'<div class="portrait" style="--el:'+element[v.el]+'"><span class="slot">'+v.elementText+'</span><span class="slot con">C'+m.c+'</span><img alt="" src="data:image/webp;base64,'+v.pic+'"></div><div class="who"><div class="between"><strong class="ellipsis" style="font-weight:700">'+esc(v.name)+'</strong><span class="tiny sub">'+m.l+'</span></div><small class="star">R'+m.r+' · '+esc(DB.w[m.w].name)+'</small><small class="ellipsis sub">'+esc(DB.a[m.a].name)+'</small></div>','hero','Chỉnh '+v.name)
+ let v=DB.c[m.k],artLabel=m.a2==='two_only'?DB.a[m.a].name+' (2)':m.a2?DB.a[m.a].name+' + '+DB.a[m.a2].name:DB.a[m.a].name
+ return btn('edit:'+i,'<div class="portrait" style="--el:'+element[v.el]+'"><span class="slot">'+v.elementText+'</span><span class="slot con">C'+m.c+'</span><img alt="" src="data:image/webp;base64,'+v.pic+'"></div><div class="who"><div class="between"><strong class="ellipsis" style="font-weight:700">'+esc(v.name)+'</strong><span class="tiny sub">'+m.l+'</span></div><small class="star">R'+m.r+' · '+esc(DB.w[m.w].name)+'</small><small class="ellipsis sub">'+esc(artLabel)+'</small></div>','hero','Chỉnh '+v.name)
 }
 function chips(t,cmd,idx=-1){
  return '<div class="actions">'+t.rot.map(([i,a,n],j)=>btn(cmd+':'+j,(a=='W'?ic('timer'):img(t.party[i].k,27))+(a=='H'?'Giữ E':a)+(a=='W'?fmt(n,2)+'s':a=='N'||n>1?n:'') , 'chip '+(idx===j?'on':''),(j+1)+'. '+DB.c[t.party[i].k].name+' · '+tnames[a])).join('')+'</div>'
@@ -68,7 +68,7 @@ function gearList(k,w){
 function rankPick(){
  let m=pp().party[rankIndex]
  if(sortMode=='c'||sortMode=='r')return '<small>'+(sortMode=='c'?'Tính C0–C6 theo mô hình hiện có.':'Tính R1 đến R5 với cùng vũ khí.')+(expIds.includes(m.k)?' Hiệu ứng chưa được tích hợp đầy đủ. Không so giá trị roll bằng bảng này.':'')+'</small>'
- let q=gearList(m.k,sortMode).filter(x=>x!=m[sortMode])
+ let q=gearList(m.k,sortMode).filter(x=>!(sortMode==='a'?(x===m.a&&!m.a2):x===m[sortMode]))
  let hot=['thefirstgreatmagic','silverdawn','jadevista','aquasimulacra','newbough','azurelight','whitelakefrostfeather','beyondthechrysalis','urakumisugiri','ateaspoonoftranscendence','torrentsofspring','tidalshadow','epochaladvent','heartofthefurnace','disenchantmentindeepshadow','noblesseoblige','scarletproof']
  q.sort((x,y)=>Number(hot.includes(y))-Number(hot.includes(x)))
  return '<small>Chọn tối đa 8 phương án. Giữ nguyên chỉ số TDV, so với trang bị hiện tại. Bộ TDV mới dùng 4 món.</small><div class="panel" style="max-height:200px;overflow:auto;margin-top:7px">'+q.map((k,i)=>'<label class="row sep"><input style="width:19px;min-height:19px;flex:none;accent-color:var(--mint);margin:0" type="checkbox" value="'+k+'" '+(i<3?'checked':'')+'>'+esc(DB[sortMode][k].name)+'</label>').join('')+'</div>'
@@ -94,23 +94,40 @@ const val=k=>$('[data-field="'+k+'"]')?.value
 function edit(i,reset=true){
  editing=i;if(reset)member=clone(pp().party[i])
  let m=member,v=DB.c[m.k],w=DB.w[m.w],a=DB.a[m.a],weapons=gearList(m.k,'w'),sets=gearList(m.k,'a'),opts=(list,t)=>Object.fromEntries(list.map(k=>[k,DB[t][k].name]))
- let s='<div class="form"><div class="between"><div class="row">'+img(m.k,55)+'<div><h2>'+esc(v.name)+'</h2><small>'+v.elementText+' · '+v.weaponText+'</small></div></div>'+btn('pick',ic('vs')+' Đổi')+'</div>'+btn('enkaslot',ic('download')+' Lấy build từ UID','wide on')+'<div class="split">'+sel('l','Cấp nhân vật',m.l,levels(m.l))+sel('c','Cung mệnh',m.c,seq(0,6,'C'))+'</div><div class="tri">'+['Đánh thường','Kỹ năng E','Kỹ năng Q'].map((n,j)=>sel('neq'[j],n,m['neq'[j]],seq(1,10))).join('')+'</div><small>Cấp thiên phú trước khi cộng cung mệnh. '+(expIds.includes(m.k)?'Mô hình thử nghiệm chỉ tính một phần hiệu ứng cung mệnh.':'')+'</small></div>'
- s+='<hr><div class="form">'+sel('w','Vũ khí',m.w,opts(weapons,'w'))+'<div class="split">'+sel('wl','Cấp vũ khí',m.wl,levels(m.wl,w.s.promotion.at(-1).maxlevel))+sel('r','Tinh luyện',m.r,seq(1,5,'R'))+'</div><details><summary>'+esc(w.name)+'</summary><p class="desc">'+esc(w.r[m.r-1])+'</p></details>'+sel('a','Bộ thánh di vật',m.a,{no_set:'Không có hiệu ứng bộ',...opts(sets,'a')})+(m.a=='no_set'?'<input type="hidden" data-field="a2" value="">':sel('a2','Ghép bộ',m.a2,{'':'4 món cùng bộ',two_only:'Chỉ 2 món',...Object.fromEntries(sets.filter(j=>j!=m.a).map(j=>[j,'2 + 2 · '+DB.a[j].name]))}))+'<details><summary>Hiệu ứng bộ</summary><div class="desc">'+esc([a.effect2Pc,m.a2?DB.a[m.a2].effect2Pc:a.effect4Pc].join('\n'))+'</div></details></div>'
- s+='<hr><h3>Chỉ số từ 5 món TDV</h3><p class="muted space">Nhập tổng dòng chính và phụ. Bỏ qua chỉ số nhân vật, vũ khí, hiệu ứng bộ và buff. Ví dụ 46,6% nhập 46.6.</p><div class="space">'+sel('goblet','Hệ của dòng ST hệ %',m.goblet||v.el,Object.fromEntries(rows(types).slice(0,7)))+'</div><div class="tri space">'+rows(labels).map(([k,x])=>input('stat.'+k,x,m.stat[k],0,k=='hp'?50000:2000,.1)).join('')+'</div><div class="space" id="prestats">'+previewMember()+'</div><div class="space">'+btn('seechar',ic('lib')+' Tra thiên phú và cung mệnh','wide')+'</div>'
+ let s='<div class="form"><div class="between"><div class="row">'+img(m.k,55)+'<div><h2>'+esc(v.name)+'</h2><small>'+v.elementText+' · '+v.weaponText+'</small></div></div>'+btn('pick',ic('vs')+' Đổi')+'</div>'+btn('enkaslot',ic('download')+' Lấy build từ UID','wide on')+'<div class="split">'+sel('l','Cấp nhân vật',m.l,levels(m.l))+sel('c','Cung mệnh',m.c,seq(0,6,'C'))+'</div>'+([20,40,50,60,70,80].includes(m.l)?sel('asc','Đột phá nhân vật',m.asc===m.l?1:0,{0:m.l+'/'+maxLv(m.l)+' · Đã đột phá',1:m.l+'/'+m.l+' · Chưa đột phá'}):'')+'<div class="tri">'+['Đánh thường','Kỹ năng E','Kỹ năng Q'].map((n,j)=>sel('neq'[j],n,m['neq'[j]],seq(1,10))).join('')+'</div><small>Cấp thiên phú trước khi cộng cung mệnh. '+(expIds.includes(m.k)?'Mô hình thử nghiệm chỉ tính một phần hiệu ứng cung mệnh.':'')+'</small></div>'
+ s+='<hr><div class="form">'+sel('w','Vũ khí',m.w,opts(weapons,'w'))+'<div class="split">'+sel('wl','Cấp vũ khí',m.wl,levels(m.wl,w.s.promotion.at(-1).maxlevel))+sel('r','Tinh luyện',m.r,seq(1,5,'R'))+'</div>'+([20,40,50,60,70,80].includes(m.wl)&&m.wl<w.s.promotion.at(-1).maxlevel?sel('wa','Đột phá vũ khí',m.wa===m.wl?1:0,{0:m.wl+'/'+Math.min(maxLv(m.wl),w.s.promotion.at(-1).maxlevel)+' · Đã đột phá',1:m.wl+'/'+m.wl+' · Chưa đột phá'}):'')+'<details><summary>'+esc(w.name)+'</summary><p class="desc">'+esc(w.r[m.r-1])+'</p></details>'+sel('a','Bộ thánh di vật',m.a,{no_set:'Không có hiệu ứng bộ',...opts(sets,'a')})+(m.a=='no_set'?'<input type="hidden" data-field="a2" value="">':sel('a2','Ghép bộ',m.a2,{'':'4 món cùng bộ',two_only:'Chỉ 2 món',...Object.fromEntries(sets.filter(j=>j!=m.a).map(j=>[j,'2 + 2 · '+DB.a[j].name]))}))+'<details><summary>Hiệu ứng bộ</summary><div class="desc">'+esc([a.effect2Pc,m.a2?DB.a[m.a2].effect2Pc:a.effect4Pc].join('\n'))+'</div></details></div>'
+ s+='<hr><h3>Chỉ số từ 5 món TDV</h3><p class="muted space">Nhập tổng dòng chính và phụ. Bỏ qua chỉ số nhân vật, vũ khí, hiệu ứng bộ và buff. Ví dụ 46,6% nhập 46.6.</p><div class="space">'+sel('goblet','Hệ của dòng ST hệ %',m.goblet||v.el,Object.fromEntries(rows(types).slice(0,7)))+'</div><div class="tri space">'+rows(labels).map(([k,x])=>input('stat.'+k,x,m.stat[k],0,k=='hp'?50000:2000,.01)).join('')+'</div><div class="space" id="prestats">'+previewMember()+'</div><div class="space">'+btn('seechar',ic('lib')+' Tra thiên phú và cung mệnh','wide')+'</div>'
  show('Vị trí '+(i+1)+' / 4',s,btn('editok','Áp dụng build','prim wide'))
 }
+const set2Stat=Object.fromEntries([
+ ...['adaycarvedfromrisingwinds','braveheart','disenchantmentindeepshadow','echoesofanoffering','epochaladvent','fragmentofharmonicwhimsy','gladiatorsfinale','heartofthefurnace','nighttimewhispersintheechoingwoods','resolutionofsojourner','scarletproof','shimenawasreminiscence','unfinishedreverie','vermillionhereafter'].map(k=>[k,{atkp:18}]),
+ ...['tenacityofthemillelith','vourukashasglow'].map(k=>[k,{hpp:20}]),
+ ...['defenderswill','huskofopulentdreams'].map(k=>[k,{defp:30}]),
+ ['berserker',{cr:12}],
+ ...['celestialgift','emblemofseveredfate','empyreansojourn','scholar','silkenmoonsserenade','theexile'].map(k=>[k,{er:20}]),
+ ...['aubadeofmorningstarandmoon','flowerofparadiselost','gildeddreams','instructor','nightoftheskysunveiling','wandererstroupe'].map(k=>[k,{em:80}])
+])
+function set2(m){
+ let r={atkp:0,hpp:0,defp:0,cr:0,er:0,em:0}
+ for(let k of [m.a&&m.a!=='no_set'?m.a:'',m.a2&&m.a2!=='two_only'?m.a2:'']){let o=set2Stat[k];if(o)for(let [p,v] of rows(o))r[p]+=v}
+ return r
+}
 function previewMember(){
- let m=member,ch=DB.c[m.k],wp=DB.w[m.w],z=charBase(m.k,m.l,m.asc),w=wpBase(m.w,m.wl,m.wa),s=m.stat
+ let m=member,ch=DB.c[m.k],wp=DB.w[m.w],z=charBase(m.k,m.l,m.asc),w=wpBase(m.w,m.wl,m.wa),s=m.stat,s2=set2(m)
  let bonus=k=>((ch.s.specialized=='FIGHT_PROP_'+k?z[3]:0)+(wp.s.specialized=='FIGHT_PROP_'+k?w[1]:0))
- return '<div class="panel"><b>Trước hiệu ứng bộ và nội tại</b><div class="split space">'+cell('ATK',fmt((z[1]+w[0])*(1+s.atkp/100+bonus('ATTACK_PERCENT'))+s.atk))+cell('HP',fmt(z[0]*(1+s.hpp/100+bonus('HP_PERCENT'))+s.hp))+cell('Tỷ lệ',pct(5+s.cr+bonus('CRITICAL')*100))+cell('ST bạo',pct(50+s.cd+bonus('CRITICAL_HURT')*100))+cell('DEF',fmt(z[2]*(1+s.defp/100+bonus('DEFENSE_PERCENT'))+s.def))+cell('Nạp',pct(100+s.er+bonus('CHARGE_EFFICIENCY')*100))+'</div></div>'
+ return '<div class="panel"><b>Gồm bộ 2 món · chưa tính nội tại/4 món</b><div class="split space">'+cell('ATK',fmt((z[1]+w[0])*(1+(s.atkp+s2.atkp)/100+bonus('ATTACK_PERCENT'))+s.atk))+cell('HP',fmt(z[0]*(1+(s.hpp+s2.hpp)/100+bonus('HP_PERCENT'))+s.hp))+cell('Tỷ lệ',pct(5+s.cr+s2.cr+bonus('CRITICAL')*100))+cell('ST bạo',pct(50+s.cd+bonus('CRITICAL_HURT')*100))+cell('DEF',fmt(z[2]*(1+(s.defp+s2.defp)/100+bonus('DEFENSE_PERCENT'))+s.def))+cell('Nạp',pct(100+s.er+s2.er+bonus('CHARGE_EFFICIENCY')*100))+cell('Tinh thông',fmt(s.em+s2.em+bonus('ELEMENT_MASTERY')))+'</div></div>'
 }
 function readMember(){
  for(let k of ['w','a','a2','l','n','e','q','r','c','wl'])member[k]=['w','a','a2'].includes(k)?val(k):+val(k)
  for(let k of keys(labels))member.stat[k]=numVal('stat.'+k)
  if(member.a==member.a2||member.a=='no_set')member.a2=''
  if(val('goblet')&&val('goblet')!=DB.c[member.k].el)member.goblet=val('goblet');else delete member.goblet
- if(member.asc!==member.l)delete member.asc;if(member.wa!==member.wl)delete member.wa
- member.wl=Math.min(member.wl,DB.w[member.w].s.promotion.at(-1).maxlevel)
+ let maxW=DB.w[member.w].s.promotion.at(-1).maxlevel
+ member.wl=Math.min(member.wl,maxW)
+ let asc=val('asc');if(asc!==undefined){if(asc==='1'&&[20,40,50,60,70,80].includes(member.l))member.asc=member.l;else delete member.asc}
+ if(member.asc!==member.l)delete member.asc
+ let wa=val('wa');if(wa!==undefined){if(wa==='1'&&[20,40,50,60,70,80].includes(member.wl))member.wa=member.wl;else delete member.wa}
+ if(member.wa!==member.wl||member.wl>=maxW)delete member.wa
 }
 function rotation(idx=-1,reset=true){
  if(reset)rot=clone(pp().rot)
@@ -141,7 +158,7 @@ function libraryView(){
 const fold=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^a-z0-9]/g,'')
 function list(){
  let q=fold(search),d=DB[section],chars=section=='c'
- let a=rows(d).filter(([k,v])=>(!pickMode||v.sim&&!pp().party.some((m,i)=>i!=editing&&(m.k==k||DB.c[m.k].tkey&&DB.c[m.k].tkey==v.tkey)))&&(!filter||[v.weaponType,v.el].includes(filter))&&fold(k+' '+v.name+' '+v.en+' '+({anastasya:'bang than tsaritsa',vodyanitsa:'vod voynisa',luminecryo:'main bang',aethercryo:'main bang',alyosha:'alyo alyosa',thefirstgreatmagic:'tran lyney',azurelight:'tran skirk'}[k]||'')).includes(q))
+ let a=rows(d).filter(([k,v])=>(!pickMode||v.sim&&!pp().party.some((m,i)=>i!=editing&&ekIdentity(m.k)===ekIdentity(k)))&&(!filter||[v.weaponType,v.el].includes(filter))&&fold(k+' '+v.name+' '+v.en+' '+({anastasya:'bang than tsaritsa',vodyanitsa:'vod voynisa',luminecryo:'main bang',aethercryo:'main bang',alyosha:'alyo alyosa',thefirstgreatmagic:'tran lyney',azurelight:'tran skirk'}[k]||'')).includes(q))
  if(chars)a.sort(([k,v],[j,w])=>Number(j in gear)-Number(k in gear)||v.name.localeCompare(w.name,'vi'))
  $('#results').innerHTML='<p class="muted" style="margin:8px 0 14px">'+a.length+' kết quả'+(chars?' · Tách riêng từng hệ của Nhà Lữ Hành':'')+'</p><div class="'+(chars?'collection':'txtlist')+'">'+a.map(([k,v])=>btn((pickMode?'choose:':'ref:')+k,(chars?img(k,76):'')+'<span>'+esc(v.name)+'</span><small class="'+(expIds.includes(k)?'gold':'')+'">'+(chars?v.elementText+' · '+v.rarity+'★':section=='w'?v.weaponText+' · '+v.rarity+'★':'')+(section!='e'&&!v.sim?' · Tra cứu':expIds.includes(k)?' · Thử':'')+'</small>',chars?'picker':'')).join('')+'</div>'
 }
@@ -167,7 +184,7 @@ function ref(k,back='',reset=true){
  let table=(o.attributes?.labels||[]).map(x=>{
  let [label,str='']=x.split('|')
  let v=str.replace(/\{(param\d+):(\w+)\}/g,(_,key,rule)=>{
- let v=t.p[a]?.[key]?.[tl-1]
+ let arr=t.p[a]?.[key],v=arr?(arr[tl-1]??arr[0]):null
  return v==null?'—':fmt(v*(rule.includes('P')?100:1),rule.includes('1')?1:rule.includes('2')?2:0)+(rule.includes('P')?'%':'')
  })
  return cell(esc(label),esc(v))
@@ -185,7 +202,7 @@ function ref(k,back='',reset=true){
 }
 function detail(i){
  let t=pp(),r=match()[side],x=r.parts[i],m=t.party[i]
- show(esc(DB.c[m.k].name),'<div class="row">'+img(m.k,58)+'<div><h2>'+fmt(x.dps*r.dur)+' ST</h2><small>'+fmt(x.dps)+' DPS · '+u(x.time)+' trên sân</small></div></div><hr><h3>Sát thương trung bình mỗi vòng</h3>'+x.skills.map(([a,v,n])=>cell(esc(a)+'<br><small>'+fmt(n,1)+' hit</small>',fmt(v))).join('')+'<hr><h3>Chỉ số đầu vòng</h3><div class="split">'+cell('ATK',fmt(x.base[5]))+cell('HP',fmt(x.base[3]))+cell('Tinh thông',fmt(x.base[8]))+cell('Nạp',pct(100*x.base[7]))+cell('Tỷ lệ',pct(100*x.base[9]))+cell('ST bạo',pct(100*x.base[10]))+'</div><p class="notice space">Thời gian đứng sân gồm cả thời gian chờ sau đòn cuối. Chỉ số thực chiến còn thay đổi theo từng buff.</p>',btn('edit:'+i,ic('edit')+' Chỉnh build','prim wide'))
+ show(esc(DB.c[m.k].name),'<div class="row">'+img(m.k,58)+'<div><h2>'+fmt(x.dps*r.dur)+' ST</h2><small>'+fmt(x.dps)+' DPS · '+u(x.time)+' trên sân</small></div></div><hr><h3>Sát thương trung bình mỗi vòng</h3>'+x.skills.map(([a,v,n])=>cell(esc(a)+'<br><small>'+fmt(n,1)+' hit</small>',fmt(v))).join('')+'<hr><h3>Chỉ số đầu vòng</h3><div class="split">'+cell('ATK',fmt(x.base[5]))+cell('HP',fmt(x.base[3]))+cell('DEF',fmt(x.base[2]))+cell('Tinh thông',fmt(x.base[8]))+cell('Nạp',pct(100*x.base[7]))+cell('Tỷ lệ',pct(100*x.base[9]))+cell('ST bạo',pct(100*x.base[10]))+'</div><p class="notice space">Thời gian đứng sân gồm cả thời gian chờ sau đòn cuối. Chỉ số thực chiến còn thay đổi theo từng buff.</p>',btn('edit:'+i,ic('edit')+' Chỉnh build','prim wide'))
 }
 function logView(){
  let t=pp(),r=match()[side]
@@ -200,7 +217,7 @@ function savedView(){
  return title('Đội đã lưu',btn('save',ic('plus')+' Lưu đội'))+'<div class="stack"><div class="box"><div class="between"><h2>'+saved.length+' đội hình</h2>'+tabs()+'</div>'+(saved.length?saved.map((t,i)=>'<div class="sep"><div class="between"><h3 class="ellipsis">'+teamName(t)+'</h3>'+btn('drop:'+i,ic('trash'),'icon red','Xóa')+'</div><div class="between">'+face(t.party,33)+btn('load:'+i,'Dùng cho '+(side?'B':'A'))+'</div></div>').join(''):'<p class="notice">Chọn “Lưu đội” để giữ lại build và vòng xoay hiện tại.</p>')+'</div><div class="box"><h2>Sao lưu trên thiết bị</h2><p class="desc space">'+(persist?'App lưu tự động trong trình duyệt khi được phép.':'Trình duyệt đang chặn lưu cục bộ.')+' Xuất tệp JSON để chuyển giữa điện thoại và máy tính. Nhập tệp sẽ đưa các đội vào danh sách đã lưu.</p><div class="split space">'+btn('export',ic('download')+' Xuất JSON')+btn('import','Nhập JSON')+'</div><hr><details><summary>Dữ liệu tra cứu</summary><small>Xuất chỉ số, thiên phú và hiệu ứng theo bản dữ liệu hiện tại. Bản cập nhật JSON có thể bổ sung hoặc thay bảng hệ số tra cứu, không thay mã mô phỏng gcsim.</small><div class="split space">'+btn('dataout','Xuất dữ liệu')+btn('datain','Nạp dữ liệu')+'</div></details></div></div>'
 }
 function help(){
- show('Cách tính và nguồn','<h2>Teyvat Lab · 7.3</h2><p class="desc space">Chọn Nhập UID để lấy các nhân vật công khai trên <a href="https://enka.network/" rel="noopener" target="_blank">Enka.Network</a>. Chọn vị trí để thay build, sau đó kiểm tra vòng xoay. Dữ liệu đã nhập lưu ở trình duyệt. Chọn Quên hồ sơ để xóa bộ nhớ Enka. Đội đã áp dụng vẫn được giữ.</p><div class="desc space">Mỗi lần chạy bắt đầu với một đội mới. DPS bằng tổng sát thương lên tất cả mục tiêu chia cho số giây của vòng. Mỗi lần dùng một hạt giống cố định từ 314159. Hai đội dùng cùng dãy, nhưng thứ tự bạo kích có thể khác. App lưu sẵn kết quả của 12 đội mẫu được tính bằng chính bộ mô phỏng này.</div><hr><b>Độ phủ</b>'+cell('Hồ sơ gốc','128')+cell('Hồ sơ khi tách hệ Lữ Hành','140')+cell('gcsim + 3 thử nghiệm','133 / 140')+cell('Bảng thiên phú và cung mệnh','131')+cell('Vũ khí mô phỏng','255 / 259')+cell('Bộ TDV mô phỏng','57 / 65')+cell('Hồ sơ kháng','353')+'<p class="desc space">Mục chỉ tra cứu chưa dùng được trong vòng xoay. Kachina, Lohen, Mitya, Nefer, Valeriy và hai Người Mẫu chỉ có dữ liệu tra cứu. Có mô hình không đồng nghĩa đã kiểm chứng mọi tương tác. Cấp đột phá dùng mốc đã mở khóa tối đa tại cấp đó.</p><hr><h3 class="gold">Giới hạn cần lưu ý</h3><div class="desc space"><p>Bản tích hợp gcsim thử nghiệm bổ sung Anastasya, Danica, Vesna, Buổi Đầu Của Lịch Sử, bộ Empyrean Sojourn và hai vũ khí Silverdawn, Torrents of Spring. Hệ số kỹ năng lấy từ bảng game. Khung hình, lượng nguyên tố, ICD, việc tích tầng, thời gian buff và điều kiện kích hoạt còn gần đúng.</p><p>Anastasya có E nhấn, E giữ và hai dạng Q. Việc phong ấn, giải ấn, tầng Polestar và lốc Phong được giản lược. Danica ưu tiên hỗ trợ, cần hai lần đánh Băng/Lôi cách nhau ít nhất 0,1 giây khi ngoài sân rồi đổi về để nhận dạng hộ vệ. Vesna dùng số hit Q tự chọn (mẫu đặt 3), chưa kiểm tra đủ tài nguyên từng lần E. Chuỗi phải hợp lệ khi chơi thật.</p><p>Ba nhân vật trên chưa mô phỏng đầy đủ cung mệnh, hạt năng lượng, khiên, đòn ngoài chuỗi và hiệu ứng riêng. Không dùng chênh lệch nhỏ để quyết định roll. Các mẫu chưa được hiệu chỉnh theo tài khoản của Đại ca. Cấp 95/100 dùng chỉ số theo đường tăng trưởng. Quái mẫu không di chuyển hay đánh trả.</p><p>Nhật ký hiển thị các kiểm tra ICD và áp hệ mà bộ tính ghi nhận. Nguồn chưa xác minh hết ICD và thời điểm chốt chỉ số cho mọi đòn.</p></div><hr><h3>Nguồn tham khảo</h3><div class="desc space"><a target="_blank" rel="noopener" href="https://github.com/theBowja/genshin-db">genshin-db 5.2.18</a> · Bảng tiếng Việt và chỉ số. Ảnh nhân vật và nội dung game thuộc HoYoverse.<br><a target="_blank" rel="noopener" href="https://github.com/genshinsim/gcsim">gcsim</a> · Bản WebAssembly đã chỉnh sửa, AGPL-3.0. Mã nguồn kèm tệp phân phối.<br><a target="_blank" rel="noopener" href="https://keqingmains.com/misc/stellar/">KQM · Cơ chế phản ứng Tinh</a><br><a target="_blank" rel="noopener" href="https://library.keqingmains.com/characters/electro/danica">KQM · Danica</a> · <a target="_blank" rel="noopener" href="https://library.keqingmains.com/characters/cryo/anastasya">Anastasya</a> · <a target="_blank" rel="noopener" href="https://library.keqingmains.com/characters/anemo/vesna">Vesna</a><br><a target="_blank" rel="noopener" href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown/Data">Genshin Wiki · ICD</a></div><details><summary>Giấy phép phần mềm</summary><pre>'+esc(DB.license)+'</pre></details>')
+ show('Cách tính và nguồn','<h2>Teyvat Lab · 7.3</h2><p class="desc space">Chọn Nhập UID để lấy các nhân vật công khai trên <a href="https://enka.network/" rel="noopener" target="_blank">Enka.Network</a>. Chọn vị trí để thay build, sau đó kiểm tra vòng xoay. Dữ liệu đã nhập lưu ở trình duyệt. Chọn Quên hồ sơ để xóa bộ nhớ Enka. Đội đã áp dụng vẫn được giữ.</p><div class="desc space">Mỗi lần chạy bắt đầu với một đội mới. DPS bằng tổng sát thương lên tất cả mục tiêu chia cho số giây của vòng. Mỗi lần dùng một hạt giống cố định từ 314159. Hai đội dùng cùng dãy, nhưng thứ tự bạo kích có thể khác. App lưu sẵn kết quả của 12 đội mẫu được tính bằng chính bộ mô phỏng này.</div><hr><b>Độ phủ</b>'+cell('Hồ sơ gốc','128')+cell('Hồ sơ khi tách hệ Lữ Hành','140')+cell('gcsim + 3 thử nghiệm','133 / 140')+cell('Bảng thiên phú và cung mệnh','131')+cell('Vũ khí mô phỏng','255 / 259')+cell('Bộ TDV mô phỏng','57 / 65')+cell('Hồ sơ kháng','353')+'<p class="desc space">Mục chỉ tra cứu chưa dùng được trong vòng xoay. Kachina, Lohen, Mitya, Nefer, Valeriy và hai Người Mẫu chỉ có dữ liệu tra cứu. Có mô hình không đồng nghĩa đã kiểm chứng mọi tương tác. Cấp đột phá dùng mốc đã mở khóa tối đa tại cấp đó.</p><hr><h3 class="gold">Giới hạn cần lưu ý</h3><div class="desc space"><p>Bản tích hợp gcsim thử nghiệm bổ sung Anastasya, Danica, Vesna, Buổi Đầu Của Lịch Sử, bộ Empyrean Sojourn và hai vũ khí Silverdawn, Torrents of Spring. Hệ số kỹ năng lấy từ bảng game. Khung hình, lượng nguyên tố, ICD, việc tích tầng, thời gian buff và điều kiện kích hoạt còn gần đúng.</p><p>Anastasya có E nhấn, E giữ và hai dạng Q. Việc phong ấn, giải ấn, tầng Polestar và lốc Phong được giản lược. Danica ưu tiên hỗ trợ, cần hai lần đánh Băng/Lôi cách nhau ít nhất 0,1 giây khi ngoài sân rồi đổi về để nhận dạng hộ vệ. Vesna dùng số hit Q tự chọn (mẫu đặt 3), chưa kiểm tra đủ tài nguyên từng lần E. Chuỗi phải hợp lệ khi chơi thật.</p><p>Ba nhân vật trên chưa mô phỏng đầy đủ cung mệnh, hạt năng lượng, khiên, đòn ngoài chuỗi và hiệu ứng riêng. Không dùng chênh lệch nhỏ để quyết định roll. Các mẫu dùng chỉ số minh họa, chưa hiệu chỉnh theo tài khoản cụ thể. Cấp 95/100 dùng chỉ số theo đường tăng trưởng. Quái mẫu không di chuyển hay đánh trả.</p><p>Nhật ký hiển thị các kiểm tra ICD và áp hệ mà bộ tính ghi nhận. Nguồn chưa xác minh hết ICD và thời điểm chốt chỉ số cho mọi đòn.</p></div><hr><h3>Nguồn tham khảo</h3><div class="desc space"><a target="_blank" rel="noopener" href="https://github.com/theBowja/genshin-db">genshin-db 5.2.18</a> · Bảng tiếng Việt và chỉ số. Ảnh nhân vật và nội dung game thuộc HoYoverse.<br><a target="_blank" rel="noopener" href="https://github.com/genshinsim/gcsim">gcsim</a> · Bản WebAssembly đã chỉnh sửa, AGPL-3.0. Mã nguồn kèm tệp phân phối.<br><a target="_blank" rel="noopener" href="https://keqingmains.com/misc/stellar/">KQM · Cơ chế phản ứng Tinh</a><br><a target="_blank" rel="noopener" href="https://library.keqingmains.com/characters/electro/danica">KQM · Danica</a> · <a target="_blank" rel="noopener" href="https://library.keqingmains.com/characters/cryo/anastasya">Anastasya</a> · <a target="_blank" rel="noopener" href="https://library.keqingmains.com/characters/anemo/vesna">Vesna</a><br><a target="_blank" rel="noopener" href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown/Data">Genshin Wiki · ICD</a></div><details><summary>Giấy phép phần mềm</summary><pre>'+esc(DB.license)+'</pre></details>')
 }
 function cancelJob(){job=false;if(worker){worker.terminate();worker=null}serial++}
 function simulateGroup(teams,full=true,done){
@@ -232,15 +249,16 @@ let ranked=[]
 function runRank(){
  let type=sortMode,m=pp().party[rankIndex]
  let values=type=='c'?[0,1,2,3,4,5,6]:type=='r'?[1,2,3,4,5]:[...document.querySelectorAll('#rankpick input:checked')].map(x=>x.value)
- values=values.filter(v=>v!=m[type])
+ values=values.filter(v=>!(type==='a'?(v===m.a&&!m.a2):v==m[type]))
  if(values.length>8||!values.length){toast('Chọn từ 1 đến 8 phương án.');return}
  let names=[m[type],...values]
- const profiles=names.map((k,i)=>{let t=clone(pp());t.party[rankIndex][type]=k;if(type=='a'&&i)t.party[rankIndex].a2='';if(type=='w')delete t.party[rankIndex].wa;if(type=='w')t.party[rankIndex].wl=Math.min(m.wl,DB.w[k].s.promotion.at(-1).maxlevel);return t})
+ const profiles=names.map((k,i)=>{let t=clone(pp());t.party[rankIndex][type]=k;if(type=='a'&&i)t.party[rankIndex].a2='';if(type=='w'&&i){delete t.party[rankIndex].wa;t.party[rankIndex].wl=Math.min(m.wl,DB.w[k].s.promotion.at(-1).maxlevel)}return t})
  simulateGroup(profiles,false,res=>{
  ranked=profiles
  $('#ranks').innerHTML='<h3>Kết quả · DPS đội</h3><p class="muted">So với build đang dùng. Phần trăm nhỏ có thể nằm trong dao động bạo kích.</p>'+res.map((r,i)=>({i,r})).sort((x,y)=>y.r.dps-x.r.dps).map(({i,r})=>{
  let d=res[0].dps?(r.dps/res[0].dps-1)*100:0
- return '<div class="sep between"><div class="fix"><b>'+esc(({c:'C',r:'R'}[type]||'')+(DB[type]?.[names[i]]?.name||names[i]))+'</b><div>'+fmt(r.dps)+' DPS · <span class="'+(d>=0?'accent':'red')+'">'+(d>0?'+':'')+pct(d)+'</span></div><small>Cá nhân '+num(r.parts[rankIndex].dps*r.dur)+' ST/vòng</small></div>'+(i?btn('applyRank:'+i,'Dùng'):'<small>Hiện tại</small>')+'</div>'
+ let label=i===0&&type==='a'&&m.a2?DB.a[m.a].name+(m.a2==='two_only'?' (2 món)':' + '+DB.a[m.a2].name):({c:'C',r:'R'}[type]||'')+(DB[type]?.[names[i]]?.name||names[i])
+ return '<div class="sep between"><div class="fix"><b>'+esc(label)+'</b><div>'+fmt(r.dps)+' DPS · <span class="'+(d>=0?'accent':'red')+'">'+(d>0?'+':'')+pct(d)+'</span></div><small>Cá nhân '+num(r.parts[rankIndex].dps*r.dur)+' ST/vòng</small></div>'+(i?btn('applyRank:'+i,'Dùng'):'<small>Hiện tại</small>')+'</div>'
  }).join('')
  $('#ranks').scrollIntoView({block:'nearest'})
  })
@@ -250,7 +268,7 @@ function download(file,obj){
 }
 function validTeam(t){
  const dict=(d,k)=>typeof k=='string'&&Object.hasOwn(d,k)&&d[k].sim
- if(!Array.isArray(t?.party)||t.party.length!=4||new Set(t.party.map(m=>m.k)).size!=4||!Array.isArray(t.rot)||!t.rot.length||t.rot.length>120||!(t.dur>=5&&t.dur<=120))throw Error('Đội hình không hợp lệ')
+ if(!Array.isArray(t?.party)||t.party.length!=4||new Set(t.party.map(m=>ekIdentity(m.k))).size!=4||!Array.isArray(t.rot)||!t.rot.length||t.rot.length>120||!(t.dur>=5&&t.dur<=120))throw Error('Đội hình không hợp lệ')
  let T={name:String(t.name).slice(0,36),dur:+t.dur,party:t.party.map(m=>{
  if(!dict(DB.c,m.k)||!dict(DB.w,m.w)||m.a=='two_only'||!dict(DB.a,m.a)||m.a2&&(m.a=='no_set'||m.a2=='no_set'||!dict(DB.a,m.a2)||m.a2==m.a))throw Error('Thiếu dữ liệu nhân vật hoặc trang bị.')
  let h=build(m.k);for(let a of ['w','a','a2'])h[a]=m[a]||''
@@ -292,13 +310,13 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  let k=e.target.dataset.field
  if(!k)return
- if(['w','a','a2','l','wl','r'].includes(k)){let y=modal.scrollTop;readMember();edit(editing,false);modal.scrollTop=y}
+ if(['w','a','a2','l','wl','r','asc','wa'].includes(k)){let y=modal.scrollTop;readMember();if(k==='w')delete member.wa;edit(editing,false);modal.scrollTop=y}
  if(k=='target')$('#resbox').innerHTML=resbox(val('target'))
  if(k=='repeat')rot[rIndex][2]=+val(k)
  if(k=='pause')rot[rIndex][2]=numVal(k)
  if(k=='repeat'||k=='pause')$('#actchips').innerHTML=chips({...pp(),rot},'rsel',rIndex)
  if(k=='rankIndex'){rankIndex=+val(k);$('#rankpick').innerHTML=rankPick();$('#ranks').innerHTML=''}
- if(['refLevel','refine','talLevel'].includes(k)){lv=numVal('refLevel');tl=+val('talLevel');refine=+val('refine');ref(refId,refBack,false)}
+ if(['refLevel','refine','talLevel'].includes(k)){const y=modal.scrollTop,opens=[...modal.querySelectorAll('details')].map(d=>d.open);if($('[data-field="refLevel"]'))lv=numVal('refLevel');if($('[data-field="talLevel"]'))tl=+val('talLevel');if($('[data-field="refine"]'))refine=+val('refine');ref(refId,refBack,false);modal.querySelectorAll('details').forEach((d,i)=>{if(opens[i]!==undefined)d.open=opens[i]});modal.scrollTop=y}
 })
 modal.addEventListener('cancel',()=>{enkaStop();if(job)cancelJob()})
 document.addEventListener('click',e=>{
@@ -330,7 +348,10 @@ document.addEventListener('click',e=>{
  case 'edit':edit(i);break
  case 'editback':pickMode='';edit(editing,false);break
  case 'editok':readMember();if(pp().party[editing].k!=member.k){
- pp().rot=pp().rot.map(([ix,a,n])=>[ix,a,ix==editing&&!['N','W'].includes(a)?1:n]);pp().name=DB.c[editing?pp().party[0].k:member.k].name+' · tùy chỉnh'
+ let nextParty=pp().party.slice();nextParty[editing]=clone(member)
+ let adapted=ekAdaptRotation(pp().rot,nextParty,new Set([editing]))
+ if(adapted.rot.length>120){show('Chuỗi chưa hợp lệ','Vòng xoay sau khi đổi người vượt 120 bước. Hãy rút ngắn chuỗi.');break}
+ pp().rot=adapted.rot;pp().name=DB.c[editing?pp().party[0].k:member.k].name+' · tùy chỉnh'
  }pp().party[editing]=clone(member);change();break
  case 'pick':readMember();section='c';pickMode='pick';search=filter='';show('Đổi nhân vật',filters(),'','editback');list();break
  case 'choose':pickMode='';if(member.k!=x)member=build(x);edit(editing,false);break

@@ -17,11 +17,11 @@ function run(cfg,count,full=true){
  for(const row of log.logs){
   let {frame,logs:l,event,msg,char_index:i}=row,v='',key=''
   if(event=='damage'){hits++;key=l.abil;v=Math.round(l.damage)}
-  else if(event=='element'&&msg=='application'){apps++;key=l.abil||msg;v=l.applied_ele+' '+Number((l.dur/25).toFixed(2))+'U'}
+  else if(event=='element'&&msg=='application'){apps++;key=l.abil||msg;v=l.applied_ele+(Number.isFinite(l.dur)?' '+Number((l.dur/25).toFixed(2))+'U':'')}
   else if(event=='element'&&msg.startsWith('Updating polestar')){key='Polestar';v=l.new_stacks+' tầng'}
   else if(event=='icd'&&msg=='ele icd check'){key='Tag '+l.tag+' · Nhóm '+l.grp+' · Đếm '+l.counter;v=l.val?'Cho phép':'Chặn'}
   else if(event=='action'&&msg.startsWith('executed')&&!/swap|wait/.test(msg)){key=msg.slice(9);v='Đã dùng';d.actions++}
-  else if(event=='status'&&l.key&&msg.includes('mod added')){key=l.key;v=l.expiry>0?'→ '+(l.expiry/60).toFixed(1)+'s':'Duy trì'}
+  else if(event=='status'&&l.key&&(msg.includes('mod added')||msg.includes('mod refreshed'))){key=l.key;v=l.expiry>0?'→ '+(l.expiry/60).toFixed(1)+'s':'Duy trì'}
   else continue
   d.events.push([frame,i,event,key,v,l.crit||false,l.ele||''])
  }

@@ -14,7 +14,7 @@ function enkaInt(n,lo,hi,field){
  return +n
 }
 function enkaAsc(l,p){
- if(p==null)return null
+ if(p==null)return l===20?20:null
  const a=enkaInt(p,0,6,'đột phá')
  return [20,40,50,60,70,80,90][a]===l&&l<90?l:null
 }
@@ -49,15 +49,28 @@ function enkaOne(x){
   if(typeof set!=='string'||!Object.hasOwn(DB.a,set))throw Error('Bộ TDV chưa được nhận diện.')
   counts.set(set,(counts.get(set)||0)+1)
   const notes=[]
-  for(let line of [f.reliquaryMainstat,...(f.reliquarySubstats||[])]){
+  const addLine=line=>{
    const prop=String(line?.mainPropId??line?.appendPropId).replace(/^FIGHT_PROP_/,'')
    const ele=ENKA_EL[prop.match(/^([A-Z]+)_ADD_HURT$/)?.[1]]
    const key=ele?'el':ENKA_FIELDS[prop],num=Number(line?.statValue??line?.propValue)
    if(!Object.hasOwn(labels,key)||!Number.isFinite(num)||num<0||num>10000)throw Error('Dữ liệu dòng TDV chưa hợp lệ.')
    if(ele&&ele!==ch.el){m.goblet=ele;warnings.push('Ly '+types[ele]+' khác hệ nhân vật.')}
-   stat[key]=Math.round((stat[key]+num)*1000)/1000
+   stat[key]=Math.round((stat[key]+num)*10000)/10000
    notes.push([ele?'ST '+types[ele]+' %':labels[key],num])
   }
+  addLine(f.reliquaryMainstat)
+  const rollIds=Array.isArray(p.reliquary?.appendPropIdList)&&p.reliquary.appendPropIdList.length?p.reliquary.appendPropIdList:null
+  if(rollIds&&ENKA.affixes&&rollIds.every(id=>Object.hasOwn(ENKA.affixes,id))){
+   const pieceSubs=new Map()
+   for(const id of rollIds){
+    const [key,val]=ENKA.affixes[id]
+    pieceSubs.set(key,(pieceSubs.get(key)||0)+val)
+   }
+   for(const [key,val] of pieceSubs){
+    stat[key]=Math.round((stat[key]+val)*10000)/10000
+    notes.push([labels[key],Math.round(val*100)/100])
+   }
+  }else for(const line of f.reliquarySubstats||[])addLine(line)
   pieces.push({slot:ENKA_PIECES[slot],set,notes})
  }
  if(pieces.length<5)warnings.push('Đang đeo '+pieces.length+'/5 món TDV.')
@@ -78,7 +91,8 @@ function enkaParse(d,expected=''){
    const o=enkaOne(item)
    if(!seen.has(o.m.k)){builds.push(o);seen.add(o.m.k)}
   }catch(err){
-   const h=DB.c[ENKA.avatars[item?.avatarId]]
+   const tid=(item?.avatarId==10000005||item?.avatarId==10000007)&&item?.skillDepotId?item.avatarId+'-'+item.skillDepotId:item?.avatarId
+   const h=DB.c[ENKA.avatars[tid]]
    errors.push((h&&!err.message.startsWith(h.name)?h.name+' · ':'')+err.message.slice(0,140))
   }
  }
@@ -182,13 +196,20 @@ function ekSelect(j,i){
 // The simulation uses distinct commands for aimed shots and melee charges.
 // Apply conversions only to newly assigned characters and preview every substitution.
 const ekNoCharge=new Set('aino beidou chongyun dehya diluc dori eula freminet gaming kaveh navia razor sayu xinyan linnea'.split(' '))
+const ekNoHold=new Set('aloy aratakiitto beidou dahlia dori emilie escoffier fischl jahoda kamisatoayato klee lauma nilou ningguang ororon rosaria sandrone tighnari xiangling yelan yumemizukimizuki aethergeo aetherelectro aethercryo luminegeo lumineelectro luminecryo'.split(' '))
 function ekAdaptRotation(source,party,changed){
  const rot=[],notes=new Set()
  for(const step of source){
   const [i,a,n]=step
   if(!changed.has(i)||a==='W'||a==='N'){rot.push([...step]);continue}
   const k=party[i].k
-  if(!['C','A'].includes(a)){rot.push([i,a,1]);continue}
+  if(a==='H'){
+   const act=ekNoHold.has(k)?'E':'H'
+   rot.push([i,act,1])
+   if(act!==a)notes.add(ekName(k)+' · '+tnames[a]+' → '+tnames[act].toLowerCase())
+   continue
+  }
+  if(!['C','A'].includes(a)){rot.push([i,a,a==='Q'&&k==='vesna'?3:1]);continue}
   const weapon=DB.c[k].weaponType
   const last=rot.at(-1),hasNormal=last?.[0]===i&&last[1]==='N'
   const bow=weapon==='WEAPON_BOW'&&k!=='anastasya'

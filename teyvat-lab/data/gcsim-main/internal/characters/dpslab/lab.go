@@ -30,9 +30,9 @@ const (
 
 type unit struct {
 	*tmpl.Character
-	k                                                                  keys.Char
-	stance, ult, phase, stacks, last, lastWill, will, started, expires int
-	hold, guard                                                        bool
+	k                                                                            keys.Char
+	stance, ult, phase, stacks, last, lastWill, will, started, expires, crownGen int
+	hold, guard                                                                  bool
 }
 
 func init() {
@@ -201,8 +201,8 @@ func (c *unit) hit(name string, tag a.AttackTag, el b.Element, v float64, d int)
 func anim(st action.AnimationState, delay int) (action.Info, error) {
 	return action.Info{Frames: frames.NewAbilFunc(frames.InitAbilSlice(delay)), AnimationLength: delay, CanQueueAfter: delay - 1, State: st}, nil
 }
-func (c *unit) crown() {
-	if c.hold || c.Core.F >= c.stance {
+func (c *unit) crown(gen int) {
+	if gen != c.crownGen || c.hold || c.Core.F >= c.stance {
 		return
 	}
 	c.hit("Palestar Crown", e, b.Cryo, c.E(3), 0)
@@ -214,7 +214,7 @@ func (c *unit) crown() {
 	if c.ult > c.Core.F {
 		c.direct("To the New World", c.Q(3), c.Q(4), 9)
 	}
-	c.QueueCharTask(c.crown, 120)
+	c.QueueCharTask(func() { c.crown(gen) }, 120)
 }
 func (c *unit) blade(name string, tag a.AttackTag, v, w float64, d int) {
 	c.QueueCharTask(func() {
@@ -228,6 +228,15 @@ func (c *unit) blade(name string, tag a.AttackTag, v, w float64, d int) {
 			c.hit(name, tag, b.Anemo, v*bonus, 0)
 		}
 	}, d)
+}
+func (c *unit) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
+	if a == action.ActionSkill {
+		f := c.Core.F
+		if (c.k == ana && c.ult > f && c.phase < 3) || (c.k == dan && c.stance > f) || (c.k == ves && c.stance > f) {
+			return true, action.NoFailure
+		}
+	}
+	return c.Character.ActionReady(a, p)
 }
 func (c *unit) Skill(p map[string]int) (action.Info, error) {
 	f := c.Core.F
@@ -248,7 +257,9 @@ func (c *unit) Skill(p map[string]int) (action.Info, error) {
 			}
 			return anim(action.SkillState, 43)
 		}
+		c.SetCD(action.ActionSkill, 900)
 		c.started = f
+		c.crownGen++
 		c.hold = p["hold"] != 0
 		c.phase = 0
 		c.accolades(0)
@@ -259,11 +270,13 @@ func (c *unit) Skill(p map[string]int) (action.Info, error) {
 		}
 		c.stance = f + 1215
 		c.hit("Blessing of Love", e, b.Cryo, c.E(1), 14)
-		c.QueueCharTask(c.crown, 134)
+		gen := c.crownGen
+		c.QueueCharTask(func() { c.crown(gen) }, 134)
 	case dan:
 		if c.stance > f {
 			c.direct("Will to Purge", c.E(3), 0, 24)
 		} else {
+			c.SetCD(action.ActionSkill, 1080)
 			c.stance = f + 1500
 			c.guard = false
 			c.will = 0
@@ -272,6 +285,7 @@ func (c *unit) Skill(p map[string]int) (action.Info, error) {
 		}
 	case ves:
 		if c.stance <= f {
+			c.SetCD(action.ActionSkill, 1080)
 			c.stance = f + 900
 			c.phase = 0
 			c.stacks = 0
@@ -328,12 +342,12 @@ func (c *unit) Burst(p map[string]int) (action.Info, error) {
 		c.phase = 0
 		if c.hold {
 			c.ult = f + 840
-			c.stance += 840
+			c.stance = max(c.stance, f) + 840
 			c.accolades(2)
 			c.direct("Evernight", c.Q(7), c.Q(8), 77)
 		} else {
 			c.ult = f + 1200
-			c.stance += 1200
+			c.stance = max(c.stance, f) + 1200
 			c.hit("New World", q, b.Cryo, c.Q(1), 67)
 			for _, x := range c.Core.Player.Chars() {
 				x.AddReactBonusMod(ch.ReactBonusMod{Base: modifier.NewBase("anastasya-q", 1200), Amount: func(ai info.AttackInfo) float64 {
@@ -357,8 +371,10 @@ func (c *unit) Burst(p map[string]int) (action.Info, error) {
 				if c.Base.Cons >= 1 {
 					m[b.ATK] *= 2
 				}
-				for _, x := range c.Core.Player.Chars() {
-					stat(x, "danica-q", min(1200, c.stance-f), m)
+				if dur := min(1200, c.stance-f); dur > 0 {
+					for _, x := range c.Core.Player.Chars() {
+						stat(x, "danica-q", dur, m)
+					}
 				}
 			}
 		}
@@ -500,6 +516,8 @@ func init() {
 			id := key.String() + x.Base.Key.String()
 			g := &gear{}
 			if key == keys.Silverdawn {
+				atkCD := 0.40 + 0.12*float64(p.Refine-1)
+				energyGain := 10.0 + 0.5*float64(p.Refine-1)
 				expiry, extra, last, energy := 0, 0, -600, -1800
 				f := func(args ...any) {
 					if s.Player.Active() == x.Index() {
@@ -509,8 +527,35 @@ func init() {
 				}
 				s.Events.Subscribe(event.OnSkill, f, id)
 				s.Events.Subscribe(event.OnBurst, f, id)
+				trigger := func(tag a.AttackTag) {
+					if !stellar(tag) {
+						return
+					}
+					if s.F-energy >= 1080 {
+						energy = s.F
+						x.AddEnergy(id, energyGain)
+					}
+					if s.F < expiry && extra < 8 && s.F-last >= 6 {
+						expiry += 180
+						extra++
+						last = s.F
+					}
+				}
+				s.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
+					if at := args[1].(*info.AttackEvent); at.Info.ActorIndex == x.Index() && at.Info.AttackTag != a.AttackTagReactionStellarSwirl {
+						trigger(at.Info.AttackTag)
+					}
+				}, id)
+				s.Events.Subscribe(event.OnSpecialReactionContrib, func(args ...any) {
+					if at := args[1].(*info.AttackEvent); at.Info.ActorIndex == x.Index() && at.Info.AttackTag == a.AttackTagReactionStellarSwirl {
+						trigger(at.Info.AttackTag)
+						if s.F < expiry {
+							at.Snapshot.Stats[b.CD] += atkCD
+						}
+					}
+				}, id)
 				m := blank()
-				m[b.ATKP] = .4 * scale
+				m[b.ATKP] = atkCD
 				x.AddStatMod(ch.StatMod{Base: modifier.NewBase(id, -1), AffectedStat: b.ATKP, Amount: func() []float64 {
 					if s.F < expiry {
 						return m
@@ -518,23 +563,11 @@ func init() {
 					return nil
 				}})
 				x.AddAttackMod(ch.AttackMod{Base: modifier.NewBase(id+"cd", -1), Amount: func(at *info.AttackEvent, t info.Target) []float64 {
-					if !stellar(at.Info.AttackTag) {
+					if !stellar(at.Info.AttackTag) || s.F >= expiry {
 						return nil
-					}
-					if s.F-energy >= 1080 {
-						energy = s.F
-						x.AddEnergy(id, 10*scale)
-					}
-					if s.F >= expiry {
-						return nil
-					}
-					if extra < 8 && s.F-last >= 6 {
-						expiry += 180
-						extra++
-						last = s.F
 					}
 					u := blank()
-					u[b.CD] = .4 * scale
+					u[b.CD] = atkCD
 					return u
 				}})
 			} else {
