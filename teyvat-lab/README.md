@@ -1,6 +1,6 @@
 # Teyvat Lab 7.3
 
-Bản HTML dùng trên thiết bị cá nhân. Mở Genshin-DPS-Lab.html trong trình duyệt mới có JavaScript, WebAssembly, Web Worker và DecompressionStream. Tất cả dữ liệu và chương trình đã nằm trong tệp. Bản xem nhanh tệp đính kèm có thể chặn JavaScript.
+Bản HTML dùng trên thiết bị cá nhân. Mở index.html trong trình duyệt mới có JavaScript, WebAssembly, Web Worker và DecompressionStream. Tất cả dữ liệu và chương trình đã nằm trong tệp. Bản xem nhanh tệp đính kèm có thể chặn JavaScript.
 
 ## Nhập UID trên điện thoại hoặc máy tính
 

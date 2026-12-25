@@ -1,31 +1,75 @@
 name: Build Teyvat Lab
+
 on:
   push:
-    paths: ['.github/workflows/teyvat-lab.yml']
+    branches: [main]
+    paths:
+      - '.github/workflows/teyvat-lab.yml'
+      - 'teyvat-lab/**'
+      - '!teyvat-lab/index.html'
+      - '!teyvat-lab/data/cache.json'
+      - '!teyvat-lab/data/go/lib/wasm/wasm_exec.js'
+      - '!teyvat-lab/README.md'
+  pull_request:
+    paths:
+      - '.github/workflows/teyvat-lab.yml'
+      - 'teyvat-lab/**'
+      - '!teyvat-lab/index.html'
+      - '!teyvat-lab/data/cache.json'
+      - '!teyvat-lab/data/go/lib/wasm/wasm_exec.js'
+      - '!teyvat-lab/README.md'
   workflow_dispatch:
+
 permissions:
   contents: write
+
+concurrency:
+  group: teyvat-lab-build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
         with:
-          go-version: '1.27.x'
-          cache: false
-      - uses: actions/setup-node@v4
+          go-version-file: teyvat-lab/data/gcsim-main/go.mod
+          cache-dependency-path: teyvat-lab/data/gcsim-main/go.sum
+
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: teyvat-lab/qa/package-lock.json
+
       - name: Build
         working-directory: teyvat-lab
+        run: sh rebuild.sh
+
+      - name: Install QA dependencies
+        working-directory: teyvat-lab
+        run: npm ci --prefix qa --ignore-scripts
+
+      - name: Run QA checks
+        working-directory: teyvat-lab
         run: |
-          sh rebuild.sh
-          cp lab/dist/index.html index.html
-      - name: Commit
+          node qa/unit.cjs
+          node qa/enka.cjs
+          node qa/engine.cjs
+
+      - name: Commit build outputs
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add teyvat-lab/index.html
-          git commit -m "Build Teyvat Lab app"
-          git push
+          git add teyvat-lab/index.html teyvat-lab/data/cache.json teyvat-lab/data/go/lib/wasm/wasm_exec.js
+          if git diff --cached --quiet; then
+            echo "No build changes to commit."
+            exit 0
+          fi
+          git commit -m "teyvat-lab: rebuild index.html and cache"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
