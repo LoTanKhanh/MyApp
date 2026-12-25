@@ -10,6 +10,7 @@ eval(fs.readFileSync('core.js','utf8')+'\n'+scripts[2]+`
  self.postMessage=(x)=>{if(x.err)throw Error(x.err);messages.push(x.result)}
  await self.onmessage({data:{binary:scripts[3],jobs:s.teams.map(t=>config(t,s)),trials:20,full:true,id:42}})
  for(let [i,t]of s.teams.entries()){let m=messages[i];console.log("Team",i, m.dps,m.tot,m.apps);A(Math.abs(m.dps-cache.get(config(t,s)).dps)<.0001)}
+ A(messages[0].events.some(e=>e[3]==='Polestar'&&parseInt(e[4],10)>=7),'Preset 0 Polestar did not reach >=7 stacks')
  let x=preset(0)
  for(let k of ['silverdawn','jadevista','thefirstgreatmagic']){x.party[1].w=k;let r=run(config(x,s),4);console.log('Upgrade',k,Math.round(r.dps))}
  s.enemy=Object.keys(DB.e)[2];s.targets=3;console.log('3 targets',run(config(x,s),2).dps);s=defaults()

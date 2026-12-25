@@ -213,6 +213,10 @@ func (e *Enemy) calcDirectReaction(atk *info.AttackEvent, evt glog.Event, grpMul
 		char := e.Core.Player.Chars()[atk.Info.ActorIndex]
 		stacks := char.Tags[reactable.PolestarFieldStacksKey]
 		mult = reactable.StellarconductMult[stacks]
+	case attacks.AttackTagDirectStellarSwirl:
+		if e.Core.Flags.Custom["lab-anastasya"] > 0 {
+			mult = 1.1
+		}
 	}
 	damage *= mult
 

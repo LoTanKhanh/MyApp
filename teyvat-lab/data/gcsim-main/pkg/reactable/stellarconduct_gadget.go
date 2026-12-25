@@ -55,6 +55,7 @@ func (r *Reactable) newPolestarField() *PolestarField {
 	p.mElectro = make([]float64, attributes.EndStatType)
 	p.OnThinkInterval = p.refreshBuffs
 	p.OnKill = p.unsub
+	p.OnExpiry = p.unsub
 	p.fieldArea = combat.NewCircleHitOnTarget(p, nil, 15) // R15 shape for the field
 	p.Core.Events.Subscribe(event.OnElementApplied, func(args ...any) {
 		target := args[0].(info.Target)
@@ -108,6 +109,7 @@ func (p *PolestarField) subscriptionKey() string {
 
 func (p *PolestarField) unsub() {
 	p.Core.Events.Unsubscribe(event.OnElementApplied, p.subscriptionKey())
+	p.Core.Flags.Custom[sscRecordKey] = 0
 }
 
 func (p *PolestarField) refreshBuffs() {
@@ -115,7 +117,6 @@ func (p *PolestarField) refreshBuffs() {
 	newStacks := int(p.Core.Flags.Custom[sscRecordKey])
 	if p.Core.Flags.Custom["lab-anastasya"] > 0 {
 		newStacks = min(sscMaxStacks, newStacks+1)
-		p.Core.Flags.Custom[sscRecordKey] = float64(newStacks)
 	}
 	p.Core.Flags.Custom[PolestarFieldStacksKey] = float64(newStacks)
 	p.Core.Flags.Custom[sscRecordKey] = 0

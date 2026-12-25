@@ -486,6 +486,11 @@ func init() {
 						x.QueueCharTask(tick, 1)
 					}
 					x.QueueCharTask(tick, 1)
+					s.Events.Subscribe(event.OnSpecialReactionContrib, func(args ...any) {
+						if at := args[1].(*info.AttackEvent); stacks > 0 && at.Info.ActorIndex == x.Index() && at.Info.Element == b.Cryo && at.Info.AttackTag == a.AttackTagReactionStellarSwirl {
+							at.Snapshot.Stats[b.CR] += .4
+						}
+					}, keystr+"-r")
 				}
 				x.AddAttackMod(ch.AttackMod{Base: modifier.NewBase(keystr+"-4", -1), Amount: func(at *info.AttackEvent, t info.Target) []float64 {
 					u := blank()

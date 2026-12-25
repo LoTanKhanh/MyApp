@@ -92,7 +92,4 @@ func (r *Reactable) queueStellarConduct(a *info.AttackEvent) {
 	}
 
 	nearbyPolestarField.resetDuration()
-	if r.core.Flags.Custom["lab-anastasya"] > 0 {
-		nearbyPolestarField.refreshBuffs()
-	}
 }

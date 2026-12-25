@@ -44,6 +44,11 @@ func (c *char) a1Init() {
 			return
 		}
 
+		char := c.Core.Player.Chars()[atk.Info.ActorIndex]
+		if !char.StatModIsActive("illuga-a1-crit") {
+			return
+		}
+
 		atk.Snapshot.Stats[attributes.CR] += a1CR + c.c6CR()
 		atk.Snapshot.Stats[attributes.CD] += a1CD + c.c6CD()
 	}, "illuga-a1-lunarcrystallize")
