@@ -12,6 +12,8 @@ const cell=(k,v)=>'<div class="stat"><span>'+k+'</span><b>'+v+'</b></div>'
 const seg=(o,v,cmd,c='')=>'<div class="seg '+c+'">'+rows(o).map(([k,x])=>btn(cmd+':'+k,x,k==v?'on':'')).join('')+'</div>'
 const element={cryo:'#8bdbfa',pyro:'#ff9773',hydro:'#67afff',geo:'#ffd37e',electro:'#c3a4ff',anemo:'#6ce1bd',dendro:'#afdf78',none:'#aaa'}
 const img=(k,n=38)=>'<img alt="" class="ava" style="--el:'+element[DB.c[k].el]+'" src="data:image/webp;base64,'+DB.c[k].pic+'" width="'+n+'" height="'+n+'">'
+const starCol={5:'#e9b86c',4:'#b48ef7',3:'#6bb7f5',2:'#6bd4a5',1:'#9aa6b8'}
+const gearImg=(t,k,n=42)=>DB[t]?.[k]?.pic?'<img alt="" class="ico" style="--rc:'+(starCol[DB[t][k].rarity||5]||'#67afff')+'" src="data:image/webp;base64,'+DB[t][k].pic+'" width="'+n+'" height="'+n+'">':'<span class="ico empty" style="width:'+n+'px;height:'+n+'px">'+(k==='two_only'?'2':k===''?'4':'∅')+'</span>'
 const face=(p,size=32)=>'<div class="line">'+p.map(m=>img(m.k,size)).join('')+'</div>'
 const pp=()=>state.teams[side],match=()=>state.teams.map(t=>{try{return CACHE.get(config(t,state))}catch{return null}})
 const initial=defaults(),storeKey='teyvat.lab.73.v1'
@@ -70,8 +72,9 @@ function rankPick(){
  if(sortMode=='c'||sortMode=='r')return '<small>'+(sortMode=='c'?'Tính C0–C6 theo mô hình hiện có.':'Tính R1 đến R5 với cùng vũ khí.')+(expIds.includes(m.k)?' Hiệu ứng chưa được tích hợp đầy đủ. Không so giá trị roll bằng bảng này.':'')+'</small>'
  let q=gearList(m.k,sortMode).filter(x=>!(sortMode==='a'?(x===m.a&&!m.a2):x===m[sortMode]))
  let hot=['thefirstgreatmagic','silverdawn','jadevista','aquasimulacra','newbough','azurelight','whitelakefrostfeather','beyondthechrysalis','urakumisugiri','ateaspoonoftranscendence','torrentsofspring','tidalshadow','epochaladvent','heartofthefurnace','disenchantmentindeepshadow','noblesseoblige','scarletproof']
- q.sort((x,y)=>Number(hot.includes(y))-Number(hot.includes(x)))
- return '<small>Chọn tối đa 8 phương án. Giữ nguyên chỉ số TDV, so với trang bị hiện tại. Bộ TDV mới dùng 4 món.</small><div class="panel" style="max-height:200px;overflow:auto;margin-top:7px">'+q.map((k,i)=>'<label class="row sep"><input style="width:19px;min-height:19px;flex:none;accent-color:var(--mint);margin:0" type="checkbox" value="'+k+'" '+(i<3?'checked':'')+'>'+esc(DB[sortMode][k].name)+'</label>').join('')+'</div>'
+ if(sortMode==='w')q.sort((x,y)=>(DB.w[y].rarity||0)-(DB.w[x].rarity||0)||Number(hot.includes(y))-Number(hot.includes(x))||DB.w[x].name.localeCompare(DB.w[y].name,'vi'))
+ else q.sort((x,y)=>Number(hot.includes(y))-Number(hot.includes(x))||DB.a[x].name.localeCompare(DB.a[y].name,'vi'))
+ return '<small>Chọn tối đa 8 phương án. Giữ nguyên chỉ số TDV, so với trang bị hiện tại. Bộ TDV mới dùng 4 món.</small><div class="panel" style="max-height:240px;overflow:auto;margin-top:7px">'+q.map((k,i)=>'<label class="rankrow sep"><input style="width:19px;min-height:19px;flex:none;accent-color:var(--mint);margin:0" type="checkbox" value="'+k+'" '+(i<3?'checked':'')+'>'+gearImg(sortMode,k,30)+'<span>'+esc(DB[sortMode][k].name)+'</span>'+(sortMode==='w'?'<small class="star'+DB.w[k].rarity+'" style="margin-left:auto;flex:none">'+DB.w[k].rarity+'★</small>':'')+'</label>').join('')+'</div>'
 }
 function env(){
  let enemy=Object.fromEntries([['','Mục tiêu tùy chỉnh'],...rows(DB.e).map(([k,v])=>[k,v.name])])
@@ -93,9 +96,9 @@ const numVal=k=>{let e=$('[data-field="'+k+'"]');if(!e)return 0;let step=Number(
 const val=k=>$('[data-field="'+k+'"]')?.value
 function edit(i,reset=true){
  editing=i;if(reset)member=clone(pp().party[i])
- let m=member,v=DB.c[m.k],w=DB.w[m.w],a=DB.a[m.a],weapons=gearList(m.k,'w'),sets=gearList(m.k,'a'),opts=(list,t)=>Object.fromEntries(list.map(k=>[k,DB[t][k].name]))
+ let m=member,v=DB.c[m.k],w=DB.w[m.w],a=DB.a[m.a]
  let s='<div class="form"><div class="between"><div class="row">'+img(m.k,55)+'<div><h2>'+esc(v.name)+'</h2><small>'+v.elementText+' · '+v.weaponText+'</small></div></div>'+btn('pick',ic('vs')+' Đổi')+'</div>'+btn('enkaslot',ic('download')+' Lấy build từ UID','wide on')+'<div class="split">'+sel('l','Cấp nhân vật',m.l,levels(m.l))+sel('c','Cung mệnh',m.c,seq(0,6,'C'))+'</div>'+([20,40,50,60,70,80].includes(m.l)?sel('asc','Đột phá nhân vật',m.asc===m.l?1:0,{0:m.l+'/'+maxLv(m.l)+' · Đã đột phá',1:m.l+'/'+m.l+' · Chưa đột phá'}):'')+'<div class="tri">'+['Đánh thường','Kỹ năng E','Kỹ năng Q'].map((n,j)=>sel('neq'[j],n,m['neq'[j]],seq(1,10))).join('')+'</div><small>Cấp thiên phú trước khi cộng cung mệnh. '+(expIds.includes(m.k)?'Mô hình thử nghiệm chỉ tính một phần hiệu ứng cung mệnh.':'')+'</small></div>'
- s+='<hr><div class="form">'+sel('w','Vũ khí',m.w,opts(weapons,'w'))+'<div class="split">'+sel('wl','Cấp vũ khí',m.wl,levels(m.wl,w.s.promotion.at(-1).maxlevel))+sel('r','Tinh luyện',m.r,seq(1,5,'R'))+'</div>'+([20,40,50,60,70,80].includes(m.wl)&&m.wl<w.s.promotion.at(-1).maxlevel?sel('wa','Đột phá vũ khí',m.wa===m.wl?1:0,{0:m.wl+'/'+Math.min(maxLv(m.wl),w.s.promotion.at(-1).maxlevel)+' · Đã đột phá',1:m.wl+'/'+m.wl+' · Chưa đột phá'}):'')+'<details><summary>'+esc(w.name)+'</summary><p class="desc">'+esc(w.r[m.r-1])+'</p></details>'+sel('a','Bộ thánh di vật',m.a,{no_set:'Không có hiệu ứng bộ',...opts(sets,'a')})+(m.a=='no_set'?'<input type="hidden" data-field="a2" value="">':sel('a2','Ghép bộ',m.a2,{'':'4 món cùng bộ',two_only:'Chỉ 2 món',...Object.fromEntries(sets.filter(j=>j!=m.a).map(j=>[j,'2 + 2 · '+DB.a[j].name]))}))+'<details><summary>Hiệu ứng bộ</summary><div class="desc">'+esc([a.effect2Pc,m.a2?DB.a[m.a2].effect2Pc:a.effect4Pc].join('\n'))+'</div></details></div>'
+ s+='<hr><div class="form"><input type="hidden" data-field="w" value="'+esc(m.w)+'"><div><label>Vũ khí</label><div style="margin-top:5px">'+btn('pickw',gearImg('w',m.w,44)+'<div class="pickval"><b>'+esc(w.name)+'</b><small class="star'+w.rarity+'">'+w.rarity+'★'+(w.mainStatText?' · '+esc(w.mainStatText):'')+'</small></div>'+ic('right',16),'pickbtn','Chọn vũ khí')+'</div></div><div class="split">'+sel('wl','Cấp vũ khí',m.wl,levels(m.wl,w.s.promotion.at(-1).maxlevel))+sel('r','Tinh luyện',m.r,seq(1,5,'R'))+'</div>'+([20,40,50,60,70,80].includes(m.wl)&&m.wl<w.s.promotion.at(-1).maxlevel?sel('wa','Đột phá vũ khí',m.wa===m.wl?1:0,{0:m.wl+'/'+Math.min(maxLv(m.wl),w.s.promotion.at(-1).maxlevel)+' · Đã đột phá',1:m.wl+'/'+m.wl+' · Chưa đột phá'}):'')+'<details><summary>'+esc(w.name)+'</summary><p class="desc">'+esc(w.r[m.r-1])+'</p></details><input type="hidden" data-field="a" value="'+esc(m.a)+'"><div><label>Bộ thánh di vật</label><div style="margin-top:5px">'+btn('picka',gearImg('a',m.a,44)+'<div class="pickval"><b>'+esc(a.name)+'</b><small>'+esc(m.a==='no_set'?'Chỉ tính chỉ số từng món':a.effect2Pc||'')+'</small></div>'+ic('right',16),'pickbtn','Chọn bộ thánh di vật')+'</div></div><input type="hidden" data-field="a2" value="'+esc(m.a==='no_set'?'':m.a2)+'">'+(m.a=='no_set'?'':'<div><label>Ghép bộ</label><div style="margin-top:5px">'+btn('picka2',gearImg('a',m.a2,44)+'<div class="pickval"><b>'+esc(m.a2===''?'4 món cùng bộ':m.a2==='two_only'?'Chỉ 2 món':'2 + 2 · '+DB.a[m.a2].name)+'</b><small>'+esc(m.a2===''?'Kích hoạt hiệu ứng 4 món':m.a2==='two_only'?'Chỉ kích hoạt hiệu ứng 2 món':DB.a[m.a2].effect2Pc||'')+'</small></div>'+ic('right',16),'pickbtn','Chọn ghép bộ')+'</div></div>')+'<details><summary>Hiệu ứng bộ</summary><div class="desc">'+esc([a.effect2Pc,m.a2?DB.a[m.a2].effect2Pc:a.effect4Pc].join('\n'))+'</div></details></div>'
  s+='<hr><h3>Chỉ số từ 5 món TDV</h3><p class="muted space">Nhập tổng dòng chính và phụ. Bỏ qua chỉ số nhân vật, vũ khí, hiệu ứng bộ và buff. Ví dụ 46,6% nhập 46.6.</p><div class="space">'+sel('goblet','Hệ của dòng ST hệ %',m.goblet||v.el,Object.fromEntries(rows(types).slice(0,7)))+'</div><div class="tri space">'+rows(labels).map(([k,x])=>input('stat.'+k,x,m.stat[k],0,k=='hp'?50000:2000,.01)).join('')+'</div><div class="space" id="prestats">'+previewMember()+'</div><div class="space">'+btn('seechar',ic('lib')+' Tra thiên phú và cung mệnh','wide')+'</div>'
  show('Vị trí '+(i+1)+' / 4',s,btn('editok','Áp dụng build','prim wide'))
 }
@@ -115,7 +118,7 @@ function set2(m){
 function previewMember(){
  let m=member,ch=DB.c[m.k],wp=DB.w[m.w],z=charBase(m.k,m.l,m.asc),w=wpBase(m.w,m.wl,m.wa),s=m.stat,s2=set2(m)
  let bonus=k=>((ch.s.specialized=='FIGHT_PROP_'+k?z[3]:0)+(wp.s.specialized=='FIGHT_PROP_'+k?w[1]:0))
- return '<div class="panel"><b>Gồm bộ 2 món · chưa tính nội tại/4 món</b><div class="split space">'+cell('ATK',fmt((z[1]+w[0])*(1+(s.atkp+s2.atkp)/100+bonus('ATTACK_PERCENT'))+s.atk))+cell('HP',fmt(z[0]*(1+(s.hpp+s2.hpp)/100+bonus('HP_PERCENT'))+s.hp))+cell('Tỷ lệ',pct(5+s.cr+s2.cr+bonus('CRITICAL')*100))+cell('ST bạo',pct(50+s.cd+bonus('CRITICAL_HURT')*100))+cell('DEF',fmt(z[2]*(1+(s.defp+s2.defp)/100+bonus('DEFENSE_PERCENT'))+s.def))+cell('Nạp',pct(100+s.er+s2.er+bonus('CHARGE_EFFICIENCY')*100))+cell('Tinh thông',fmt(s.em+s2.em+bonus('ELEMENT_MASTERY')))+'</div></div>'
+ return '<div class="panel"><b>Chỉ số cơ bản (đã gồm bộ 2 món)</b><div class="split space">'+cell('ATK',fmt((z[1]+w[0])*(1+(s.atkp+s2.atkp)/100+bonus('ATTACK_PERCENT'))+s.atk))+cell('HP',fmt(z[0]*(1+(s.hpp+s2.hpp)/100+bonus('HP_PERCENT'))+s.hp))+cell('Tỷ lệ',pct(5+s.cr+s2.cr+bonus('CRITICAL')*100))+cell('ST bạo',pct(50+s.cd+bonus('CRITICAL_HURT')*100))+cell('DEF',fmt(z[2]*(1+(s.defp+s2.defp)/100+bonus('DEFENSE_PERCENT'))+s.def))+cell('Nạp',pct(100+s.er+s2.er+bonus('CHARGE_EFFICIENCY')*100))+cell('Tinh thông',fmt(s.em+s2.em+bonus('ELEMENT_MASTERY')))+'</div><small class="space" style="display:block">Chưa cộng nội tại vũ khí, bộ 4 món và buff trong trận — khi bấm Tính DPS, mô phỏng vẫn tính đầy đủ tất cả hiệu ứng này.</small></div>'
 }
 function readMember(){
  for(let k of ['w','a','a2','l','n','e','q','r','c','wl'])member[k]=['w','a','a2'].includes(k)?val(k):+val(k)
@@ -148,8 +151,8 @@ function paintRot(){
  modal.scrollTop=prevScroll
 }
 function filters(){
- let chars=section=='c'
- return '<div class="space"><input id="query" type="search" placeholder="Tìm tên tiếng Việt hoặc tiếng Anh…" value="'+esc(search)+'" aria-label="Tìm kiếm"></div><div class="filters">'+rows({'':'Tất cả',...(chars?Object.fromEntries(rows(types).slice(0,7)):section=='w'?Object.fromEntries(rows(DB.w).map(([k,v])=>[v.weaponType,v.weaponText])):{})}).map(([k,n])=>btn('filter:'+k,n,filter==k?'on':'')).join('')+'</div><div id="results"></div>'
+ let chars=section=='c',fopts=chars?Object.fromEntries(rows(types).slice(0,7)):section=='w'?(pickMode==='w'?{5:'5★',4:'4★',3:'3★',2:'2★',1:'1★'}:Object.fromEntries(rows(DB.w).map(([k,v])=>[v.weaponType,v.weaponText]))):{}
+ return '<div class="space"><input id="query" type="search" placeholder="Tìm tên tiếng Việt hoặc tiếng Anh…" value="'+esc(search)+'" aria-label="Tìm kiếm"></div>'+(keys(fopts).length?'<div class="filters">'+rows({'':'Tất cả',...fopts}).map(([k,n])=>btn('filter:'+k,n,filter==k?'on':'')).join('')+'</div>':'')+'<div id="results"></div>'
 }
 function libraryView(){
  pickMode=''
@@ -157,10 +160,30 @@ function libraryView(){
 }
 const fold=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^a-z0-9]/g,'')
 function list(){
- let q=fold(search),d=DB[section],chars=section=='c'
- let a=rows(d).filter(([k,v])=>(!pickMode||v.sim&&!pp().party.some((m,i)=>i!=editing&&ekIdentity(m.k)===ekIdentity(k)))&&(!filter||[v.weaponType,v.el].includes(filter))&&fold(k+' '+v.name+' '+v.en+' '+({anastasya:'bang than tsaritsa',vodyanitsa:'vod voynisa',luminecryo:'main bang',aethercryo:'main bang',alyosha:'alyo alyosa',thefirstgreatmagic:'tran lyney',azurelight:'tran skirk'}[k]||'')).includes(q))
+ let q=fold(search),d=DB[section],chars=section=='c',isGear=section=='w'||section=='a'
+ let a=rows(d).filter(([k,v])=>{
+  if(pickMode==='pick'&&(!v.sim||pp().party.some((m,i)=>i!=editing&&ekIdentity(m.k)===ekIdentity(k))))return false
+  if(pickMode==='w'&&(!v.sim||v.weaponType!==DB.c[member.k].weaponType))return false
+  if(pickMode==='a'&&!v.sim)return false
+  if(pickMode==='a2'&&(!v.sim||k===member.a))return false
+  if(filter&&!(pickMode==='w'?String(v.rarity)===String(filter):[v.weaponType,v.el].includes(filter)))return false
+  return fold(k+' '+v.name+' '+v.en+' '+({anastasya:'bang than tsaritsa',vodyanitsa:'vod voynisa',luminecryo:'main bang',aethercryo:'main bang',alyosha:'alyo alyosa',thefirstgreatmagic:'tran lyney',azurelight:'tran skirk'}[k]||'')).includes(q)
+ })
  if(chars)a.sort(([k,v],[j,w])=>Number(j in gear)-Number(k in gear)||v.name.localeCompare(w.name,'vi'))
- $('#results').innerHTML='<p class="muted" style="margin:8px 0 14px">'+a.length+' kết quả'+(chars?' · Tách riêng từng hệ của Nhà Lữ Hành':'')+'</p><div class="'+(chars?'collection':'txtlist')+'">'+a.map(([k,v])=>btn((pickMode?'choose:':'ref:')+k,(chars?img(k,76):'')+'<span>'+esc(v.name)+'</span><small class="'+(expIds.includes(k)?'gold':'')+'">'+(chars?v.elementText+' · '+v.rarity+'★':section=='w'?v.weaponText+' · '+v.rarity+'★':'')+(section!='e'&&!v.sim?' · Tra cứu':expIds.includes(k)?' · Thử':'')+'</small>',chars?'picker':'')).join('')+'</div>'
+ else if(section==='w')a.sort(([k,v],[j,w])=>(w.rarity||0)-(v.rarity||0)||v.name.localeCompare(w.name,'vi'))
+ else if(section==='a')a.sort(([k,v],[j,w])=>v.name.localeCompare(w.name,'vi'))
+ let op=pickMode==='pick'?'choose:':pickMode==='w'?'choosew:':pickMode==='a'?'choosea:':pickMode==='a2'?'choosea2:':'ref:'
+ let extra=''
+ if(!search.trim()){
+  if(pickMode==='a')extra+=btn('choosea:no_set',gearImg('a','no_set',46)+'<div><span>Không có hiệu ứng bộ</span><small>Chỉ tính chỉ số từng món</small></div>','gearcard'+(member.a==='no_set'?' on':''))
+  if(pickMode==='a2')extra+=btn('choosea2:',gearImg('a','',46)+'<div><span>4 món cùng bộ</span><small>Kích hoạt hiệu ứng 4 món</small></div>','gearcard'+(member.a2===''?' on':''))+btn('choosea2:two_only',gearImg('a','two_only',46)+'<div><span>Chỉ 2 món</span><small>Chỉ kích hoạt hiệu ứng 2 món</small></div>','gearcard'+(member.a2==='two_only'?' on':''))
+ }
+ let body=chars?a.map(([k,v])=>btn(op+k,img(k,76)+'<span>'+esc(v.name)+'</span><small class="'+(expIds.includes(k)?'gold':'')+'">'+v.elementText+' · '+v.rarity+'★'+(!v.sim?' · Tra cứu':expIds.includes(k)?' · Thử':'')+'</small>','picker')).join(''):isGear?extra+a.map(([k,v])=>{
+  let cur=pickMode==='w'&&member.w===k||pickMode==='a'&&member.a===k||pickMode==='a2'&&member.a2===k
+  let sub=section==='w'?'<small class="star'+v.rarity+'">'+v.rarity+'★'+(v.mainStatText?' · '+esc(v.mainStatText):'')+(!pickMode?' · '+esc(v.weaponText):'')+(!v.sim?' · Tra cứu':'')+'</small>':'<small>'+esc(v.effect2Pc||v.effect1Pc||'')+(!v.sim?' · Tra cứu':'')+'</small>'
+  return btn(op+k,gearImg(section,k,46)+'<div><span>'+esc(v.name)+'</span>'+sub+'</div>','gearcard'+(cur?' on':''))
+ }).join(''):a.map(([k,v])=>btn(op+k,'<span>'+esc(v.name)+'</span><small></small>')).join('')
+ $('#results').innerHTML='<p class="muted" style="margin:8px 0 14px">'+a.length+' kết quả'+(chars?' · Tách riêng từng hệ của Nhà Lữ Hành':'')+'</p><div class="'+(chars?'collection':isGear?'geargrid':'txtlist')+'">'+body+'</div>'
 }
 function icdTable(d,k){
  let title='<details class="sep"><summary>ICD và lượng nguyên tố</summary>'
@@ -173,7 +196,7 @@ function icdTable(d,k){
 function ref(k,back='',reset=true){
  refId=k;refBack=back;refType=back?'c':section
  if(reset){lv=back?member.l:90;tl=10;refine=1}
- let d=DB[refType][k],s='<div class="row">'+(refType=='c'?img(k,68):'')+'<div><h2>'+esc(d.name)+'</h2><small>'+esc(d.en)+' · '+esc([d.elementText,d.weaponText,d.rarity&&d.rarity+'★'].filter(Boolean).join(' · '))+'</small></div></div>'
+ let d=DB[refType][k],s='<div class="row">'+(refType=='c'?img(k,68):(refType=='w'||refType=='a')?gearImg(refType,k,68):'')+'<div><h2>'+esc(d.name)+'</h2><small>'+esc(d.en)+' · '+esc([d.elementText,d.weaponText,d.rarity&&d.rarity+'★'].filter(Boolean).join(' · '))+'</small></div></div>'
  if(refType!='e')s+='<div class="space"><span class="tag '+(d.sim?'good':'warn')+'">'+(!d.sim?'Chỉ tra cứu':expIds.includes(k)||['epochaladvent','empyreansojourn','silverdawn','torrentsofspring'].includes(k)?'Mô hình thử nghiệm':'Có trong gcsim')+'</span></div>'
  if(refType=='c'){
  let t=skillOf(k),z=charBase(k,lv)
@@ -258,7 +281,7 @@ function runRank(){
  $('#ranks').innerHTML='<h3>Kết quả · DPS đội</h3><p class="muted">So với build đang dùng. Phần trăm nhỏ có thể nằm trong dao động bạo kích.</p>'+res.map((r,i)=>({i,r})).sort((x,y)=>y.r.dps-x.r.dps).map(({i,r})=>{
  let d=res[0].dps?(r.dps/res[0].dps-1)*100:0
  let label=i===0&&type==='a'&&m.a2?DB.a[m.a].name+(m.a2==='two_only'?' (2 món)':' + '+DB.a[m.a2].name):({c:'C',r:'R'}[type]||'')+(DB[type]?.[names[i]]?.name||names[i])
- return '<div class="sep between"><div class="fix"><b>'+esc(label)+'</b><div>'+fmt(r.dps)+' DPS · <span class="'+(d>=0?'accent':'red')+'">'+(d>0?'+':'')+pct(d)+'</span></div><small>Cá nhân '+num(r.parts[rankIndex].dps*r.dur)+' ST/vòng</small></div>'+(i?btn('applyRank:'+i,'Dùng'):'<small>Hiện tại</small>')+'</div>'
+ return '<div class="sep between"><div class="row fix">'+((type==='w'||type==='a')?gearImg(type,names[i],34):'')+'<div class="fix"><b>'+esc(label)+'</b><div>'+fmt(r.dps)+' DPS · <span class="'+(d>=0?'accent':'red')+'">'+(d>0?'+':'')+pct(d)+'</span></div><small>Cá nhân '+num(r.parts[rankIndex].dps*r.dur)+' ST/vòng</small></div></div>'+(i?btn('applyRank:'+i,'Dùng'):'<small>Hiện tại</small>')+'</div>'
  }).join('')
  $('#ranks').scrollIntoView({block:'nearest'})
  })
@@ -355,6 +378,12 @@ document.addEventListener('click',e=>{
  }pp().party[editing]=clone(member);change();break
  case 'pick':readMember();section='c';pickMode='pick';search=filter='';show('Đổi nhân vật',filters(),'','editback');list();break
  case 'choose':pickMode='';if(member.k!=x)member=build(x);edit(editing,false);break
+ case 'pickw':readMember();section='w';pickMode='w';search=filter='';show('Chọn vũ khí · '+DB.c[member.k].weaponText,filters(),'','editback');list();break
+ case 'picka':readMember();section='a';pickMode='a';search=filter='';show('Chọn bộ thánh di vật',filters(),'','editback');list();break
+ case 'picka2':readMember();section='a';pickMode='a2';search=filter='';show('Ghép bộ thánh di vật',filters(),'','editback');list();break
+ case 'choosew':pickMode='';if(member.w!=x){member.w=x;delete member.wa;member.wl=Math.min(member.wl,DB.w[x].s.promotion.at(-1).maxlevel)}edit(editing,false);break
+ case 'choosea':pickMode='';member.a=x;if(member.a==='no_set'||member.a===member.a2)member.a2='';edit(editing,false);break
+ case 'choosea2':pickMode='';member.a2=x;edit(editing,false);break
  case 'seechar':readMember();ref(member.k,'editback');break
  case 'section':section=x;filter=search='';render();break
  case 'filter':filter=x;document.querySelectorAll('[data-go^="filter:"]').forEach(el=>el.classList.toggle('on',el===a));list();break
@@ -381,7 +410,7 @@ document.addEventListener('click',e=>{
  case 'dropok':saved.splice(i,1);change();break
  case 'export':download('Teyvat-doi-hinh.json',{type:'lab-team-1',teams:[...state.teams,...saved]});break
  case 'import':case 'datain':imp=op=='datain';$('#file').click();break
- case 'dataout':download('Teyvat-du-lieu-73.json',{type:'lab-data-73',...DB,c:Object.fromEntries(rows(DB.c).map(([k,{pic,...v}])=>[k,v]))});break
+ case 'dataout':download('Teyvat-du-lieu-73.json',{type:'lab-data-73',...DB,c:Object.fromEntries(rows(DB.c).map(([k,{pic,...v}])=>[k,v])),w:Object.fromEntries(rows(DB.w).map(([k,{pic,...v}])=>[k,v])),a:Object.fromEntries(rows(DB.a).map(([k,{pic,...v}])=>[k,v]))});break
  }
 })
 render()

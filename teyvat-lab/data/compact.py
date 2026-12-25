@@ -16,8 +16,11 @@ for t in ['character','weapon','artifact','enemy']:
    row['el']=v['elementType'].split('_')[-1].lower()
    row['pic']=F('portraits/'+k+'.webp')
    if k in ['danica','vesna','anastasya']:row['sim']=k
-  if t=='artifact' and k in ['epochaladvent','empyreansojourn']:row['sim']=k
+  if t=='artifact':
+   row['pic']=F('artifacts/'+k+'.webp')
+   if k in ['epochaladvent','empyreansojourn']:row['sim']=k
   if t=='weapon':
+   row['pic']=F('weapons/'+k+'.webp')
    row['r']=[v.get('r'+str(i),{}).get('description','')for i in range(1,6)]
    if k in ['silverdawn','torrentsofspring']:row['sim']=k
 ele=dict(geo='Nham',anemo='Phong',dendro='Thảo',electro='Lôi',cryo='Băng',hydro='Thủy',pyro='Hỏa')

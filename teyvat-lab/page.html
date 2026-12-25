@@ -58,6 +58,16 @@ details .stat b{flex-shrink:0;max-width:58%;overflow-wrap:anywhere}
 @media(max-width:480px){.ekslot .ava{width:38px;height:38px}.ekrow .prim{padding:10px}.ekbox{padding:10px}.ekfoot .muted{font-size:12px}.ekrow{gap:8px}.enka .ekslot{gap:4px}.ekinfo small{font-size:13px}}
 
 .ekslot small{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.ekbox details small{display:block;line-height:1.6}.ekback{flex-wrap:wrap}.ekarea{font:16px system-ui}.ekrow button.prim{flex-shrink:0}.ekrow #ekUID{flex:1}.eknotice:empty{display:none}#ekList>.ekbox:first-of-type{margin-top:12px}@media(max-height:560px){#ekApply .ekslot{display:none}}
+.ico{border-radius:10px;object-fit:contain;flex:none;padding:2px;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--rc,#67afff) 42%,#131c2c),#111927);border:1px solid color-mix(in srgb,var(--rc,#67afff) 38%,#273345)}
+.ico.empty{display:inline-grid;place-items:center;font-size:15px;font-weight:700;color:var(--sub);background:#0f1726;border:1px dashed var(--line)}
+.pickbtn{width:100%;justify-content:flex-start;text-align:left;padding:8px 11px;gap:11px;background:var(--in);border:1px solid var(--line);border-radius:12px;min-height:58px}
+.pickval{flex:1;min-width:0;display:grid;gap:2px}.pickval b{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pickval small{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.gearcard{display:flex;align-items:center;gap:9px;text-align:left;padding:8px 9px;border-radius:13px;min-height:58px;justify-content:flex-start}
+.gearcard>div{min-width:0;flex:1}.gearcard span{display:block;font-size:13px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}.gearcard small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star5{color:#f4cc85}.star4{color:#c7a4ff}.star3{color:#7cc5ff}.star2{color:#6bd4a5}.star1{color:#9aa6b8}
+.rankrow{display:flex;align-items:center;gap:8px;min-width:0}.rankrow>span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:590px){.geargrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gearcard{padding:7px;gap:7px}.gearcard span{font-size:12.5px}.gearcard .ico{width:38px;height:38px}}
 </style></head><body>
 <header><div class="top" id="top"></div></header>
 <div class="wrap"><main id="screen"><p>Đang mở Teyvat Lab…</p><p class="muted">Nếu màn hình này đứng yên, hãy tải tệp về và mở bằng trình duyệt hỗ trợ JavaScript. Bản xem trước trong ứng dụng Tệp có thể chặn mã chạy.</p></main></div><dialog id="modal"></dialog><div id="toast" hidden role="status"></div>
