@@ -1,0 +1,31 @@
+name: Build Teyvat Lab
+on:
+  push:
+    paths: ['.github/workflows/teyvat-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build
+        working-directory: teyvat-lab
+        run: |
+          sh rebuild.sh
+          cp lab/dist/index.html index.html
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teyvat-lab/index.html
+          git commit -m "Build Teyvat Lab app"
+          git push
