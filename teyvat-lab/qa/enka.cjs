@@ -6,12 +6,13 @@ const box=document.getElementById('modal')
 box.showModal=()=>box.open=true;box.close=()=>box.open=false;window.scrollTo=()=>{}
 const storage=()=>{let map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}}
 const localStorage=storage(),sessionStorage=storage()
+let fetch
 const location={hash:'',origin:'',pathname:'',assign(url){this.target=url}}
 const history={replaceState(){location.hash=''}}
 const press=x=>{const el=document.querySelector('[data-go="'+x+'"]');A(el,x);el.click()}
 const demo=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2])):null
 eval(scripts.at(-1)+'\n;('+checks.toString()+')()')
-function checks(){
+async function checks(){
  const uid='123456789'
  const sample={uid,ttl:45,avatarInfoList:[{avatarId:10000021,propMap:{4001:{val:'80'},1002:{val:'5'}},skillLevelMap:{10041:8,10032:7,10017:6},talentIdList:[1,2,3],proudSkillExtraLevelMap:{1:3},
  equipList:[{itemId:15401,weapon:{level:80,promoteLevel:5,affixMap:{115401:3}}},...Object.keys(ENKA_PIECES).map((equipType,i)=>({flat:{itemType:'ITEM_RELIQUARY',equipType,icon:'UI_RelicIcon_'+[15008,15008,15007,15007,15006][i]+'_4',reliquaryMainstat:{mainPropId:'FIGHT_PROP_'+['HP','ATTACK','ATTACK_PERCENT','ICE_ADD_HURT','CRITICAL'][i],statValue:[4780,311,46.6,46.6,31.1][i]},reliquarySubstats:[{appendPropId:'FIGHT_PROP_CRITICAL_HURT',statValue:7.8}]}}))]}]}
@@ -40,18 +41,33 @@ function checks(){
  press('edit:2');press('editok');A.equal(pp().party[2].a,'no_set')
  press('enka');ekReceive(half);press('enkaApply');A.equal((config(pp(),state).match(/amber add set=/g)||[]).length,1)
  press('enka');press('enkaForget');A(!ekRecord);A(!localStorage.getItem(ekKey));press('close')
+ state.teams[side]=clone(orig);ekUndo=null;render()
  const url=new URL(ekHome);location.origin=url.origin;location.pathname=url.pathname
- press('edit:3');press('enkaslot');$('#ekUID').value=uid;press('enkaGet')
- A.equal(location.target,ekBridge+'/#uid='+uid);press('close')
- // Simulate a clean page load returning from the private adapter.
- state.teams[side]=clone(orig);location.hash='#enka='+Buffer.from(JSON.stringify(sample)).toString('base64');enkaBoot()
- A.equal(location.hash,'');A.equal(ekSlot,3);A(ekRecord);A.deepEqual(pp(),orig);press('enkaPick:0');press('enkaApply');A.equal(pp().party[3].k,'amber')
+ location.hash='#import';enkaBoot();A.equal(location.hash,'');A(box.open);press('close')
+ press('edit:3');press('enkaslot');$('#ekUID').value=uid
+ const requests=[]
+ fetch=async(url,init)=>{requests.push({url,init});return Response.json(sample)}
+ await Promise.all([enkaGet(),enkaGet()])
+ A.equal(requests.length,1);A.equal(requests[0].url,ekBridge+'/api/showcase')
+ A.equal(requests[0].init.credentials,'omit');A.equal(requests[0].init.method,'POST')
+ A.equal(requests[0].init.body,uid);A(!location.target);A.equal(ekSlot,3);A(ekRecord)
+ A.deepEqual(pp(),orig);press('enkaPick:0');press('enkaApply');A.equal(pp().party[3].k,'amber')
  press('enkaUndo');A.deepEqual(pp(),orig)
+ press('enka');press('enkaForget');$('#ekUID').value=uid
+ fetch=async()=>Response.json({...sample,uid:'987654321'})
+ await enkaGet();A(!ekRecord);A($('#ekMsg').textContent.includes('khớp'))
+ let finish
+ fetch=()=>new Promise(res=>{finish=res})
+ let inflight=enkaGet();$('#ekUID').value='987654321';$('#ekUID').oninput()
+ finish(Response.json(sample));await inflight;A(!ekRecord)
+ fetch=async()=>new Response(null,{status:429,headers:{'Retry-After':'17'}})
+ await enkaGet();A(ekWait(uid)>0&&ekWait(uid)<=17);A($('[data-go="enkaGet"]').disabled)
+ ekRetryAt=0;press('close')
  if(demo){
-  press('enka');ekReceive(demo);A(ekRecord.builds.length>=4,ekRecord.errors.join(','))
+  press('enka');$('#ekUID').value=String(demo.uid);fetch=async()=>Response.json(demo);await enkaGet();A(ekRecord.builds.length>=4,ekRecord.errors.join(','))
   for(let j=0;j<4;j++)ekSelect(j,j)
   press('enkaApply');A.deepEqual(validTeam(pp()),pp())
   console.log('Demo',pp().party.map(m=>m.k+' '+m.stat.cr+'%'))
  }
- clearTimeout(toastId);enkaStop();console.log('Enka UI, storage, navigation and import checks passed')
+ clearTimeout(toastId);enkaStop();console.log('Enka UI, storage, public fetch, cancellation, rate limit and import checks passed')
 }

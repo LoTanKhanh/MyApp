@@ -867,15 +867,18 @@ function enkaParse(d,expected=''){
  return {uid:uid||expected,at:Date.now(),ttl:Math.ceil(cap(d.ttl??60,1,3600)),builds,errors}
 }
 
-const ekKey='teyvat.enka.v1',ekReturn=ekKey+'.return'
+const ekKey='teyvat.enka.v1'
 const ekBridge='https://teyvat-lab-import-k9f3.nobleigloo32.chatgpt.site'
 const ekHome='https://lotankhanh.github.io/MyApp/teyvat-lab/'
 const ekName=k=>DB.c[k].name
 const ekIdentity=k=>/^(lumine|aether)/.test(k)?'traveler':k
 const ekSamePage=()=>typeof location!=='undefined'&&location.origin+location.pathname.replace(/index\.html$/,'')===ekHome
-let ekRecord=null,ekUndo=null,ekSlot=-1,ekChoices=[],ekSeq=0,ekRequest=null,ekTimer
+let ekRetryAt=0,ekRecord=null,ekUndo=null,ekSlot=-1,ekChoices=[],ekSeq=0,ekRequest=null,ekTimer
+function ekCancelFetch(){
+ ++ekSeq;ekRequest?.abort();ekRequest=null
+}
 function enkaStop(){
- ++ekSeq;clearInterval(ekTimer);ekRequest?.abort();ekRequest=null
+ clearInterval(ekTimer);ekCancelFetch()
 }
 function enkaUndoable(){
  return ekUndo&&side===ekUndo.side&&JSON.stringify(pp())===ekUndo.after
@@ -890,7 +893,8 @@ function ekMessage(s,fail=false){
  if(fail)modal.scrollTop=0
 }
 function ekWait(uid){
- return uid&&uid===ekRecord?.uid?Math.max(0,Math.ceil((ekRecord.at-Date.now())/1000+ekRecord.ttl)):0
+ const until=uid&&uid===ekRecord?.uid?ekRecord.at+ekRecord.ttl*1000:0
+ return Math.max(0,Math.ceil((Math.max(ekRetryAt,until)-Date.now())/1000))
 }
 function ekActions(){
  let field=$('#ekUID');if(!field)return
@@ -915,8 +919,11 @@ function enkaOpen(slot=-1){
  <textarea class="ekarea" id="ekRaw" aria-label="Dữ liệu JSON từ Enka" placeholder="Dán JSON của Enka…" maxlength="2000000" spellcheck="false"></textarea>
  <div class="ekrow">${btn('enkaPaste','Đọc JSON','on wide')}${btn('enkaFile','Chọn tệp','wide')}</div></details>
  <div id="ekList"></div></div>`,'<div id="ekApply" class="ekfoot"></div>',slot>=0?'editback':'')
- ekMessage('Trong Genshin, đưa nhân vật vào mục Trưng bày và bật hiển thị chi tiết. '+(remote?'Khi lấy dữ liệu, bạn sẽ qua trang riêng của Teyvat Lab rồi quay lại đây. Lần đầu có thể cần đăng nhập ChatGPT.':'Nếu trình duyệt chặn Enka, hãy dùng tệp hoặc dán JSON.'))
- $('#ekUID').oninput=()=>{ekActions();if(ekRecord)ekShow()}
+ ekMessage('Trong Genshin, đưa nhân vật vào mục Trưng bày và bật hiển thị chi tiết. '+(remote?'Chỉ cần UID. Bạn sẽ xem được build trước khi thay đổi đội.':'Nếu trình duyệt chặn Enka, hãy dùng tệp hoặc dán JSON.'))
+ $('#ekUID').oninput=()=>{
+  ekCancelFetch();ekMessage('');ekActions()
+  if(ekRecord)ekShow()
+ }
  $('#ekUID').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();enkaGet()}}
  ekActions();ekTimer=setInterval(ekActions,1000)
  ekShow()
@@ -928,7 +935,7 @@ function ekTotals(b){
 function ekShow(){
  const host=$('#ekList');if(!host)return
  const d=ekRecord,raw=$('#ekUID').value.trim()
- const ready=d&&(!raw||enkaUID(raw)===d.uid)
+ const ready=d&&(raw?!!d.uid&&enkaUID(raw)===d.uid:!d.uid)
  host.hidden=!ready;host.innerHTML='';ekChoices=[]
  if(ready){
   const party=pp().party
@@ -1004,7 +1011,7 @@ function ekDecode(text){
 function ekReceive(raw,expected=''){
  const profile=enkaParse(raw,expected)
  if(!profile.builds.length)throw Error(profile.errors.slice(0,4).join(' · ')||'Chưa có nhân vật được hỗ trợ.')
- ekRecord=profile
+ ekCancelFetch();ekRecord=profile
  let stored=false
  try{localStorage.setItem(ekKey,JSON.stringify(profile));stored=true}catch{}
  $('#ekUID').value=profile.uid
@@ -1016,28 +1023,35 @@ async function enkaGet(){
  if(ekRequest)return
  const uid=enkaUID($('#ekUID').value)
  if(!uid){ekMessage('Nhập UID gồm 9 hoặc 10 chữ số, hoặc dán liên kết hồ sơ Enka.',true);$('#ekUID').focus();return}
+ if(ekRetryAt>Date.now()){ekMessage('Vui lòng chờ hết thời gian giới hạn rồi thử lại.',true);return}
  if(ekWait(uid)){ekMessage('Đang dùng dữ liệu mới nhất. Bạn có thể chọn nhân vật ngay.');return}
  if(typeof navigator!=='undefined'&&navigator.onLine===false){ekMessage('Bạn đang ngoại tuyến. Chọn nhân vật đã lưu hoặc mở tệp JSON.',true);return}
- if(ekBridge&&ekSamePage()){
-  remember()
-  if(!persist){$('#ekManual').open=true;ekMessage('Trình duyệt không lưu được đội. Hãy nhập JSON ngay tại đây để tránh mất thay đổi.',true);return}
-  try{
-   sessionStorage.setItem(ekReturn,JSON.stringify({uid,side,slot:ekSlot,at:Date.now()}))
-   location.assign(ekBridge+'/#uid='+uid)
-   return
-  }catch{}
- }
- const token=++ekSeq,controller=ekRequest=new AbortController(),timer=setTimeout(()=>controller.abort(),14000)
- ekActions();ekMessage('Đang đọc hồ sơ Enka…')
+ const remote=ekSamePage()
+ const token=++ekSeq,controller=ekRequest=new AbortController(),timer=setTimeout(()=>controller.abort(),20000)
+ $('#ekUID').blur()
+ ekActions();ekMessage('Đang lấy nhân vật và trang bị từ Enka…')
  try{
-  const r=await fetch('https://enka.network/api/uid/'+uid+'/',{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
-  if(!r.ok)throw Error(({400:'UID chưa đúng.',404:'Không tìm thấy UID.',424:'Máy chủ Genshin đang bảo trì.',429:'Enka đang giới hạn yêu cầu. Thử lại sau một phút.'})[r.status]||'Enka tạm thời không phản hồi.')
+  const endpoint=remote?ekBridge+'/api/showcase':'https://enka.network/api/uid/'+uid+'/'
+  const init={credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal}
+  if(remote){init.method='POST';init.body=uid}
+  const r=await fetch(endpoint,init)
+  if(token!==ekSeq)return
+  if(r.status===429){
+   const retry=Math.ceil(cap(Number(r.headers.get('Retry-After'))||60,1,3600))
+   ekRetryAt=Date.now()+retry*1000
+   throw Error('Đã đến giới hạn truy vấn. Chờ bộ đếm kết thúc hoặc dùng hồ sơ đã lưu.')
+  }
+  if(!r.ok)throw Error(({400:'UID chưa đúng.',404:'Không tìm thấy UID này trên Enka.',424:'Máy chủ Genshin đang bảo trì.',503:'Dịch vụ đang bận. Hãy thử lại sau ít phút.'})[r.status]||'Enka tạm thời không phản hồi. Vui lòng thử lại sau.')
   const text=await r.text()
-  if(ekSeq===token&&enkaUID($('#ekUID').value)===uid)ekReceive(ekDecode(text),uid)
+  if(ekSeq!==token||enkaUID($('#ekUID').value)!==uid)return
+  const data=ekDecode(text)
+  if(remote&&enkaUID(data.uid)!==uid)throw Error('UID trả về không khớp. Vui lòng thử lại.')
+  ekReceive(data,uid)
  }catch(e){
   if(ekSeq===token){
-   $('#ekManual').open=true
-   ekMessage(e.name==='TypeError'||controller.signal.aborted?'Trình duyệt chưa kết nối được Enka. Mở dữ liệu bên dưới, sao chép rồi dán vào đây.':e.message,true)
+   const offline=e.name==='TypeError'||controller.signal.aborted
+   if(offline)$('#ekManual').open=true
+   ekMessage(offline?'Chưa kết nối được Enka. Thử lại hoặc mở dữ liệu bên dưới, sao chép rồi dán vào đây.':e.message,true)
   }
  }finally{clearTimeout(timer);if(ekSeq===token){ekRequest=null;ekActions()}}
 }
@@ -1054,7 +1068,6 @@ function enkaCommand(op,x){
    case 'enkaFile':$('#enkaFile').click();break
    case 'enkaForget':
     try{localStorage.removeItem(ekKey)}catch{}
-    try{sessionStorage.removeItem(ekReturn)}catch{}
     ekRecord=null;enkaOpen(ekSlot);ekMessage('Đã quên hồ sơ Enka. Các đội đã áp dụng vẫn được giữ.');break
   }
  }catch(e){ekMessage(e.message,true)}
@@ -1077,21 +1090,13 @@ function enkaBoot(){
   }catch(e){if(token===ekSeq)ekMessage(e.message,true)}
   finally{ev.target.value=''}
  }
- if(typeof location==='undefined'||!location.hash?.startsWith('#enka='))return
- const raw=location.hash.slice(6)
+ if(typeof location==='undefined')return
+ // A deep link only opens the dialog. Lookup and team changes require a tap.
+ const start=location.hash?.match(/^#import(?:=([1-9][0-9]{8,9}))?$/)
+ if(!start)return
  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
- let pending
- try{pending=JSON.parse(sessionStorage.getItem(ekReturn));sessionStorage.removeItem(ekReturn)}catch{}
- if(!pending||Date.now()-pending.at>1800000||!enkaUID(pending.uid)||![0,1].includes(pending.side))return
- side=pending.side;render()
- enkaOpen([-1,0,1,2,3].includes(pending.slot)?pending.slot:-1)
- $('#ekUID').value=pending.uid;ekActions()
- try{
-  if(!raw.length||raw.length>2000000)throw Error()
-  const d=ekDecode(new TextDecoder().decode(Uint8Array.from(atob(raw),c=>c.charCodeAt(0))))
-  if(enkaUID(d.uid)!==pending.uid)throw Error('UID trả về không khớp. Vui lòng thử lại.')
-  ekReceive(d,pending.uid)
- }catch(e){ekShow();ekMessage(e.name==='Error'&&e.message?e.message:'Không đọc được dữ liệu. Hãy thử lại hoặc mở tệp JSON.',true)}
+ enkaOpen()
+ if(start[1]){$('#ekUID').value=start[1];ekActions();ekShow()}
 }
 
 const $=s=>document.querySelector(s),topEl=$('#top'),screenEl=$('#screen'),modal=$('#modal')
