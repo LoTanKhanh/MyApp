@@ -109,6 +109,7 @@ button{cursor:pointer}
 .seekrow{display:flex;align-items:center;gap:10px}
 .seekrow .ml{font-size:13px;font-weight:600;color:var(--ink-soft);min-width:66px;font-variant-numeric:tabular-nums}
 input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
+.seekrow[hidden],.mainrow[hidden]{display:none}
 .mainrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .play{width:56px;height:56px;border-radius:50%;border:0;background:var(--felt);color:var(--felt-ink);display:grid;place-items:center;flex:none}
 .round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;color:var(--ink)}
@@ -138,6 +139,17 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
   .tempo{margin-left:0}
   .chips{flex:1;min-width:0}
 }
+/* step practice */
+#stepWrap{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+.stepsheet{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px;cursor:pointer;touch-action:manipulation}
+#osmdStep{width:100%}
+#osmdStep svg{display:block;margin:0 auto}
+#stepKeys{display:block;width:100%;height:34%;min-height:96px;max-height:220px;background:var(--fall-bg);flex:none}
+#stepbar{display:flex;flex-direction:column;gap:8px;flex:1 1 100%}
+.steprow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.steprow b{font-size:14px;font-variant-numeric:tabular-nums;text-align:center;flex:1;min-width:120px}
+.bigbtn{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;min-height:54px;font-weight:700;font-size:17px;padding:0 18px;flex:1;touch-action:manipulation}
+.bigbtn.go{flex:2;background:var(--felt);border-color:var(--felt);color:var(--felt-ink)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 
@@ -186,6 +198,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
       <div class="title"><b id="ptitle">—</b><span id="pmeta"></span></div>
       <div class="seg" role="group" aria-label="Kiểu hiển thị">
         <button id="vSheet" aria-pressed="true">Khuông nhạc</button>
+        <button id="vStep" aria-pressed="false">Từng bước</button>
         <button id="vFall" aria-pressed="false">Phím rơi</button>
       </div>
     </header>
@@ -193,12 +206,34 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
     <div class="stage" id="stage">
       <div class="sheetwrap" id="sheetWrap"><div id="osmd"></div></div>
       <canvas id="fall" hidden></canvas>
+      <div id="stepWrap" hidden>
+        <div class="stepsheet" id="stepTap" aria-label="Chạm để qua nốt tiếp theo"><div id="osmdStep"></div></div>
+        <canvas id="stepKeys" aria-hidden="true"></canvas>
+      </div>
       <div class="overlay" id="loading">Đang mở bản nhạc…</div>
       <div class="count" id="count" hidden>1</div>
     </div>
     <canvas id="strip" aria-hidden="true"></canvas>
 
     <div class="controls">
+      <div id="stepbar" hidden>
+        <div class="steprow">
+          <button class="pill" id="segPrev">‹ Đoạn trước</button>
+          <b id="segLabel">Ô 1</b>
+          <button class="pill" id="segNext">Đoạn sau ›</button>
+        </div>
+        <div class="steprow" id="handRow">
+          <div class="seg" role="group" aria-label="Tập tay nào" style="margin:0 auto">
+            <button id="hR" aria-pressed="true">Tay phải</button>
+            <button id="hL" aria-pressed="false">Tay trái</button>
+            <button id="hB" aria-pressed="false">Cả hai</button>
+          </div>
+        </div>
+        <div class="steprow">
+          <button class="bigbtn" id="stPrev">‹ Lùi</button>
+          <button class="bigbtn go" id="stNext">Nốt tiếp ›</button>
+        </div>
+      </div>
       <div class="seekrow">
         <span class="ml" id="mlabel">Ô 1/1</span>
         <input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Vị trí trong bài">
@@ -238,7 +273,6 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--felt);height:28px}
         <button class="chip rh" id="cRH" aria-pressed="true"><span class="dot"></span>Tay phải</button>
         <button class="chip lh" id="cLH" aria-pressed="true"><span class="dot"></span>Tay trái</button>
         <button class="chip" id="cSound" aria-pressed="true"><span class="dot"></span>Tiếng mẫu</button>
-        <button class="chip" id="cNames" aria-pressed="true"><span class="dot"></span>Tên nốt</button>
         <button class="chip" id="cMetro" aria-pressed="false"><span class="dot"></span>Máy đếm nhịp</button>
         <button class="chip" id="cCount" aria-pressed="true"><span class="dot"></span>Đếm vào 1 ô</button>
         <button class="chip" id="cLoop" aria-pressed="false"><span class="dot"></span>Lặp đoạn</button>
@@ -553,7 +587,7 @@ let osmd = null, song = null;
 let events = [], steps = [], measStart = [], measNums = [], clicks = [], total = 1, staffCount = 2;
 let range = {lo:48, hi:72}, maxDur = 4;
 let bpm = 100, beatQ = 1, barQ = 4;
-const S = { tempo:1, view:'sheet', zoom: innerWidth<600 ? .62 : .9, sound:true, metro:false, count:true, names:true, loop:false, la:1, lb:4, R:true, L:true };
+const S = { tempo:1, view:'sheet', zoom: innerWidth<600 ? .62 : .9, sound:true, metro:false, count:true, loop:false, la:1, lb:4, R:true, L:true };
 let playing = false, pos = 0, anchorPos = 0, anchorAc = 0, startPos = 0;
 let evIdx = 0, clIdx = 0, ciClicks = [], ciIdx = 0, curStep = 0, schedTimer = null, wakeLock = null;
 
@@ -562,11 +596,13 @@ const posAt = t => anchorPos + (t - anchorAc) / spq();
 const acAt = p => anchorAc + (p - anchorPos) * spq();
 
 function settingsKey(){ return 'ptp:'+song.id; }
-function saveSettings(){ store.set(settingsKey(), {tempo:S.tempo, view:S.view, zoom:S.zoom, sound:S.sound, metro:S.metro, count:S.count, names:S.names}); }
+function saveSettings(){ store.set(settingsKey(), {tempo:S.tempo, view:S.view, zoom:S.zoom, sound:S.sound, metro:S.metro, count:S.count}); }
 
 async function openSong(sg){
   song = sg;
-  Object.assign(S, {loop:false, R:true, L:true}, store.get('ptp:'+sg.id, {}));
+  Object.assign(S, {loop:false, R:true, L:true, view:'sheet'}, store.get('ptp:'+sg.id, {}));
+  const wantStep = S.view === 'step'; if(wantStep) S.view = 'sheet';
+  stepXml = ''; stepSegs = []; ST.list = []; $('#osmdStep').innerHTML = ''; stepOsmd = null;
   $('#lib').hidden = true; $('#prac').hidden = false;
   $('#ptitle').textContent = sg.title; $('#pmeta').textContent = sg.composer || '';
   const ld = $('#loading'); ld.hidden = false; ld.classList.remove('err'); ld.textContent = 'Đang mở bản nhạc…';
@@ -586,12 +622,12 @@ async function openSong(sg){
     applyVisibility();
     osmd.Zoom = S.zoom;
     osmd.render();
-    drawNoteNames();
     buildTimeline();
     osmd.cursor.reset(); osmd.cursor.show(); curStep = 0;
     $('#sheetWrap').scrollTop = 0;
     ld.hidden = true;
     syncButtons(); updateSeekUI(); resizeCanvases();
+    if(wantStep) setView('step', true);
   }catch(err){
     console.error(err);
     ld.classList.add('err');
@@ -667,52 +703,161 @@ function buildTimeline(){
   $('#seek').max = total.toFixed(2);
 }
 
-/* ---------- note names on the staff ---------- */
-function drawNoteNames(){
-  const svg = document.querySelector('#osmd svg');
-  if(!svg) return;
-  svg.querySelectorAll('#nn').forEach(n => n.remove());
-  if(!S.names || !osmd || !osmd.GraphicSheet) return;
-  const NS = 'http://www.w3.org/2000/svg', unit = 10; // OSMD already scales the whole drawing by its zoom
-  const g = document.createElementNS(NS, 'g'); g.setAttribute('id','nn');
-  g.setAttribute('font-family','"Be Vietnam Pro",system-ui,sans-serif'); g.setAttribute('font-weight','700');
-  g.setAttribute('text-anchor','middle'); g.setAttribute('pointer-events','none');
-  const size = 13.3, step = size * 1.12;
-  try{
-    for(const row of osmd.GraphicSheet.MeasureList) for(const gm of row){
-      if(!gm || !gm.staffEntries) continue;
-      const staffId = gm.ParentStaff ? gm.ParentStaff.idInMusicSheet : 0;
-      const top = gm.PositionAndShape.AbsolutePosition.y * unit, upper = staffId === 0;
-      const cols = new Map();
-      for(const se of gm.staffEntries) for(const gve of se.graphicalVoiceEntries) for(const gn of gve.notes){
-        const sn = gn.sourceNote;
-        if(!sn || sn.isRest() || !sn.Pitch) continue;
-        if(sn.NoteTie && sn.NoteTie.StartNote !== sn) continue;
-        const midi = Math.round(69 + 12*Math.log2(sn.Pitch.Frequency/440));
-        const x = gn.PositionAndShape.AbsolutePosition.x * unit;
-        const key = Math.round(x);
-        if(!cols.has(key)) cols.set(key, {x, list: []});
-        cols.get(key).list.push(midi);
-      }
-      for(const {x, list} of cols.values()){
-        list.sort((m,n) => m - n);
-        list.forEach((midi, i) => {
-          const t = document.createElementNS(NS, 'text');
-          t.setAttribute('x', x.toFixed(1));
-          const y = (upper ? top - 2.6*unit : top - 1.0*unit) - i*step; // right hand above its staff, left hand in the gap above the bass staff
-          t.setAttribute('y', y.toFixed(1));
-          t.setAttribute('font-size', size.toFixed(1));
-          t.setAttribute('fill', upper ? '#1f55b8' : '#b3590c');
-          t.setAttribute('stroke', '#fdfcf9'); t.setAttribute('stroke-width', (size*.25).toFixed(1));
-          t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke-linejoin','round');
-          t.textContent = SOL[((midi%12)+12)%12];
-          g.appendChild(t);
-        });
-      }
-    }
-  }catch(e){ console.error(e); }
-  svg.appendChild(g);
+const midiOf = n => Math.round(69 + 12*Math.log2(n.Pitch.Frequency/440));
+/* ================= Step practice: a few bars, one note at a time ================= */
+let stepOsmd = null, stepXml = '', stepSegs = [], stepBusy = false, stepAgain = false;
+const ST = { seg:0, hand:'R', list:[], i:0 };
+// bar 1 · bar 2 · bars 1-2 · bar 3 · bars 1-3 ... growing inside blocks of 4 bars
+function segmentsFor(n){
+  const out = [];
+  for(let i=0;i<n;i++){ const first = i - (i%4); out.push([i,i]); if(i > first) out.push([first,i]); }
+  return out;
 }
+const stepKey = () => 'ptp:step:' + song.id;
+const barNo = i => stepOsmd.Sheet.SourceMeasures[i].MeasureNumber;
+async function openStep(){
+  if(stepBusy){ stepAgain = true; return; }
+  stepBusy = true;
+  try{
+    await libs;
+    if(!stepOsmd) stepOsmd = new opensheetmusicdisplay.OpenSheetMusicDisplay($('#osmdStep'), {
+      autoResize:false, backend:'svg', drawTitle:false, drawSubtitle:false, drawComposer:false, drawLyricist:false,
+      drawPartNames:false, drawPartAbbreviations:false, followCursor:false, pageFormat:'Endless',
+      renderSingleHorizontalStaffline:true, drawMeasureNumbers:false
+    });
+    if(stepXml !== song.xml){
+      await stepOsmd.load(song.xml); stepXml = song.xml;
+      stepSegs = segmentsFor(stepOsmd.Sheet.SourceMeasures.length);
+      const saved = store.get(stepKey(), {});
+      ST.seg = Math.min(stepSegs.length-1, Math.max(0, saved.seg|0));
+      ST.hand = ['R','L','B'].includes(saved.hand) ? saved.hand : 'R';
+    }
+    renderSegment();
+  }catch(err){
+    console.error(err); stepXml = '';
+    toast('Không mở được chế độ Từng bước với bài này.');
+  }finally{
+    stepBusy = false;
+    if(stepAgain){ stepAgain = false; if(S.view === 'step') openStep(); }
+  }
+}
+function renderSegment(){
+  if(!stepOsmd || !stepSegs.length) return;
+  const [a,b] = stepSegs[ST.seg], two = stepOsmd.Sheet.Staves.length > 1;
+  if(!two) ST.hand = 'R';
+  if(two) stepOsmd.Sheet.Staves.forEach((st,i)=>{ st.Visible = ST.hand === 'B' || (i===0 ? ST.hand === 'R' : ST.hand === 'L'); });
+  const R = stepOsmd.EngravingRules;
+  R.MinMeasureToDrawIndex = a; R.MaxMeasureToDrawIndex = b;
+  R.MinMeasureToDrawNumber = barNo(a); R.MaxMeasureToDrawNumber = barNo(b);
+  stepOsmd.Zoom = 1;
+  stepOsmd.render();
+  // collect the notes to play, grouped by the moment they start
+  const moments = new Map();
+  for(const row of stepOsmd.GraphicSheet.MeasureList) for(const gm of row){
+    if(!gm || !gm.staffEntries) continue;
+    const h = gm.ParentStaff && gm.ParentStaff.idInMusicSheet > 0 ? 'L' : 'R';
+    if(ST.hand !== 'B' && ST.hand !== h) continue;
+    for(const se of gm.staffEntries) for(const gve of se.graphicalVoiceEntries) for(const gn of gve.notes){
+      const n = gn.sourceNote;
+      if(!n || n.isRest() || !n.Pitch || (n.NoteTie && n.NoteTie.StartNote !== n)) continue;
+      const bar = n.SourceMeasure ? stepOsmd.Sheet.SourceMeasures.indexOf(n.SourceMeasure) : a;
+      if(bar < a || bar > b) continue;
+      const t = Math.round(n.getAbsoluteTimestamp().RealValue*4*1000)/1000;
+      if(!moments.has(t)) moments.set(t, {t, x: gn.PositionAndShape.AbsolutePosition.x*10, notes: []});
+      moments.get(t).notes.push({m: midiOf(n), h, d: n.Length.RealValue*4});
+    }
+  }
+  ST.list = [...moments.values()].sort((x,y)=>x.t-y.t);
+  ST.i = 0;
+  fitStep();
+  store.set(stepKey(), {seg:ST.seg, hand:ST.hand});
+  syncStep(); showMoment(false);
+}
+function fitStep(){
+  const svg = document.querySelector('#osmdStep svg'); if(!svg) return;
+  if(!svg.dataset.w){
+    const vb = svg.viewBox.baseVal;
+    const w = (vb && vb.width) || parseFloat(svg.getAttribute('width')), h = (vb && vb.height) || parseFloat(svg.getAttribute('height'));
+    // trim the empty paper around the music
+    const bb = svg.getBBox(), pad = 14;
+    const x0 = Math.max(0, bb.x - pad), y0 = bb.y - pad;
+    const cw = Math.min(w, bb.x + bb.width + pad) - x0, ch = bb.height + pad*2;
+    if(!(cw > 0 && ch > 0)) return;
+    svg.setAttribute('viewBox', `${x0} ${y0} ${cw} ${ch}`);
+    svg.dataset.w = cw; svg.dataset.h = ch;
+  }
+  const box = $('#stepTap'), W = box.clientWidth - 12, H = box.clientHeight - 12;
+  if(W <= 0 || H <= 0) return;
+  const k = Math.min(W/svg.dataset.w, H/svg.dataset.h, 2.6);
+  svg.style.width = (svg.dataset.w*k)+'px'; svg.style.height = (svg.dataset.h*k)+'px';
+}
+function syncStep(){
+  if(!stepSegs.length) return;
+  const [a,b] = stepSegs[ST.seg], two = stepOsmd.Sheet.Staves.length > 1;
+  $('#segLabel').textContent = a===b ? `Ô ${barNo(a)}` : `Ghép ô ${barNo(a)}–${barNo(b)}`;
+  $('#segPrev').disabled = ST.seg === 0; $('#segNext').disabled = ST.seg === stepSegs.length-1;
+  $('#handRow').hidden = !two;
+  for(const [id,h] of [['#hR','R'],['#hL','L'],['#hB','B']]) $(id).setAttribute('aria-pressed', String(ST.hand===h));
+}
+function showMoment(sound){
+  const svg = document.querySelector('#osmdStep svg'); if(!svg) return;
+  svg.querySelectorAll('.cur').forEach(n=>n.remove());
+  const mo = ST.list[ST.i];
+  if(!mo){ toast('Đoạn này tay đang chọn nghỉ'); drawStepKeys(); return; }
+  const vb = svg.viewBox.baseVal;
+  const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r.setAttribute('class','cur'); r.setAttribute('x', mo.x-13); r.setAttribute('y', vb.y+2); r.setAttribute('width', 26); r.setAttribute('height', vb.height-4);
+  r.setAttribute('rx', 8); r.setAttribute('fill', '#c0283d'); r.setAttribute('fill-opacity', '.16'); r.setAttribute('pointer-events','none');
+  svg.appendChild(r);
+  drawStepKeys();
+  if(sound && S.sound) soundMoment(mo);
+}
+async function soundMoment(mo){
+  try{ if(await audioReady()){ silenceAll(); mo.notes.forEach(n => playNote(n.m, ac.currentTime + .03, Math.min(1.4, Math.max(.35, n.d*spq())))); } }catch(e){ console.error(e); }
+}
+// keyboard limited to the range used in this segment
+function drawStepKeys(){
+  const cv = $('#stepKeys'); if(cv.hidden || !ST.list) return;
+  const dpr = Math.min(3, devicePixelRatio||1), r = cv.getBoundingClientRect();
+  if(!r.width) return;
+  cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr);
+  readColors();
+  const ctx = cv.getContext('2d'), H = cv.height;
+  const ms = ST.list.flatMap(m => m.notes.map(n=>n.m));
+  let a = ms.length ? Math.min(...ms) : 60, b = ms.length ? Math.max(...ms) : 72;
+  if(isBlack(a)) a--; if(isBlack(b)) b++;
+  const count = () => { let n=0; for(let m=a;m<=b;m++) if(!isBlack(m)) n++; return n; };
+  let up = true;
+  while(count() < 10){ if(up){ do{ b++; }while(isBlack(b)); } else { do{ a--; }while(isBlack(a)); } up = !up; }
+  const ww = cv.width / count(), map = {};
+  let i = 0; for(let m=a;m<=b;m++) if(!isBlack(m)) map[m] = {x:(i++)*ww, w:ww, black:false};
+  for(let m=a;m<=b;m++) if(isBlack(m)) map[m] = {x: map[m-1].x + ww - ww*.31, w: ww*.62, black:true};
+  const act = {}; (ST.list[ST.i]?.notes || []).forEach(n => act[n.m] = n.h);
+  drawKeys(ctx, {a,b,ww,map}, 0, H, act, dpr, false);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  const fs = Math.min(20*dpr, Math.max(9*dpr, ww*.34));
+  for(let m=a;m<=b;m++){
+    const k = map[m], pc = ((m%12)+12)%12, on = act[m];
+    if(k.black && !on) continue;
+    ctx.fillStyle = on ? '#fff' : '#77746c';
+    ctx.font = `${on?800:600} ${k.black ? fs*.75 : fs}px "Be Vietnam Pro",system-ui,sans-serif`;
+    ctx.fillText(SOL[pc], k.x+k.w/2, k.black ? H*.58 : H-6*dpr);
+    if(pc===0 && !k.black){ ctx.font = `600 ${fs*.62}px system-ui,sans-serif`; ctx.fillText(String(Math.floor(m/12)-1), k.x+k.w/2, H-10*dpr-fs); }
+  }
+}
+function moveStep(d){
+  if(stepBusy || !ST.list.length) return;
+  const n = ST.i + d;
+  if(n < 0) return;
+  if(n >= ST.list.length){ ST.i = 0; showMoment(true); toast('Hết đoạn, quay lại đầu. Thuộc rồi thì bấm “Đoạn sau”.'); return; }
+  ST.i = n; showMoment(true);
+}
+function moveSeg(d){
+  if(stepBusy) return;
+  const n = Math.min(stepSegs.length-1, Math.max(0, ST.seg + d));
+  if(n !== ST.seg){ ST.seg = n; renderSegment(); }
+}
+function setHand(h){ if(stepBusy || ST.hand === h) return; ST.hand = h; renderSegment(); }
 
 /* ---------- position helpers ---------- */
 function stepAt(p){ let lo=0, hi=steps.length-1, r=0; while(lo<=hi){ const m=(lo+hi)>>1; if(steps[m].t <= p+1e-6){ r=m; lo=m+1; } else hi=m-1; } return r; }
@@ -815,9 +960,11 @@ function syncButtons(){
   $('#tBpm').textContent = '♩ = ' + Math.round(bpm*S.tempo);
   $('#tPct').textContent = Math.round(S.tempo*100) + '% tốc độ gốc';
   const set = (id,v)=>$(id).setAttribute('aria-pressed', String(!!v));
-  set('#cRH',S.R); set('#cLH',S.L); set('#cSound',S.sound); set('#cMetro',S.metro); set('#cNames',S.names); set('#cCount',S.count); set('#cLoop',S.loop);
-  $('#looprow').hidden = !S.loop;
-  $('#zOut').hidden = $('#zIn').hidden = $('#cNames').hidden = S.view !== 'sheet';
+  set('#cRH',S.R); set('#cLH',S.L); set('#cSound',S.sound); set('#cMetro',S.metro); set('#cCount',S.count); set('#cLoop',S.loop);
+  const stp = S.view === 'step';
+  $('#looprow').hidden = stp || !S.loop;
+  $('#zOut').hidden = $('#zIn').hidden = S.view !== 'sheet';
+  for(const id of ['#cRH','#cLH','#cMetro','#cCount','#cLoop']) $(id).hidden = stp || (id === '#cLH' && staffCount < 2);
 }
 let lastSeekUpdate = 0;
 function updateSeekUI(){
@@ -826,21 +973,30 @@ function updateSeekUI(){
   $('#mlabel').textContent = `Ô ${measureAt(p)}/${measNums[measNums.length-1] || 1}`;
 }
 function setView(v, quiet){
+  if(v === 'step' && !steps.length) return;
+  if(v === 'step') pause();
+  const was = S.view;
   S.view = v;
   $('#vSheet').setAttribute('aria-pressed', String(v==='sheet'));
   $('#vFall').setAttribute('aria-pressed', String(v==='fall'));
   $('#sheetWrap').hidden = v !== 'sheet';
   $('#fall').hidden = v !== 'fall';
   $('#strip').hidden = v !== 'sheet';
+  const stp = v === 'step';
+  $('#vStep').setAttribute('aria-pressed', String(stp));
+  $('#stepWrap').hidden = $('#stepbar').hidden = !stp;
+  document.querySelector('.seekrow').hidden = document.querySelector('.mainrow').hidden = stp;
   if(!quiet) saveSettings();
   syncButtons(); resizeCanvases();
+  if(stp) openStep();
+  else if(was === 'step'){ silenceAll(); $('#count').hidden = true; if(!playing && osmd && steps.length) rerender(); }
   if(v==='sheet' && osmd && steps.length) requestAnimationFrame(scrollToCursor);
 }
 function rerender(){
   if(!osmd || !steps.length) return;
   const keep = playing ? posAt(ac.currentTime) : pos;
   try{
-    applyVisibility(); osmd.Zoom = S.zoom; osmd.render(); drawNoteNames();
+    applyVisibility(); osmd.Zoom = S.zoom; osmd.render();
     buildTimeline(); resetIdx(Math.max(keep, 0));
     osmd.cursor.reset(); osmd.cursor.show(); curStep = 0; setCursorStep(stepAt(Math.max(0,keep)));
   }catch(err){
@@ -954,7 +1110,7 @@ function frame(){
   try{ frameBody(); }catch(e){ console.error(e); }
 }
 function frameBody(){
-  if($('#prac').hidden || !steps.length) return;
+  if($('#prac').hidden || !steps.length || S.view === 'step') return;
   let p = pos;
   if(playing){
     p = posAt(ac.currentTime);
@@ -989,7 +1145,15 @@ function toggleHand(h){
 $('#cRH').onclick = () => toggleHand('R');
 $('#cLH').onclick = () => toggleHand('L');
 $('#inst').addEventListener('change', e => setInstrument(e.target.value));
-$('#cNames').onclick = () => { S.names = !S.names; saveSettings(); syncButtons(); drawNoteNames(); };
+$('#vStep').onclick = () => setView('step');
+$('#stepTap').onclick = () => moveStep(1);
+$('#stNext').onclick = () => moveStep(1);
+$('#stPrev').onclick = () => moveStep(-1);
+$('#segPrev').onclick = () => moveSeg(-1);
+$('#segNext').onclick = () => moveSeg(1);
+$('#hR').onclick = () => setHand('R');
+$('#hL').onclick = () => setHand('L');
+$('#hB').onclick = () => setHand('B');
 $('#cSound').onclick = () => { S.sound = !S.sound; if(!S.sound) silenceAll(); saveSettings(); syncButtons(); };
 $('#cMetro').onclick = () => { S.metro = !S.metro; saveSettings(); syncButtons(); };
 $('#cCount').onclick = () => { S.count = !S.count; saveSettings(); syncButtons(); };
@@ -1008,12 +1172,17 @@ $('#zOut').onclick = () => { S.zoom = Math.max(.35, +(S.zoom - .1).toFixed(2)); 
 $('#zIn').onclick = () => { S.zoom = Math.min(1.6, +(S.zoom + .1).toFixed(2)); saveSettings(); rerender(); };
 
 let rzTimer;
-addEventListener('resize', () => { resizeCanvases(); clearTimeout(rzTimer); rzTimer = setTimeout(() => { if(!$('#prac').hidden && !playing) rerender(); }, 350); });
+addEventListener('resize', () => { resizeCanvases(); clearTimeout(rzTimer); rzTimer = setTimeout(() => { if($('#prac').hidden || playing) return; if(S.view === 'step'){ fitStep(); drawStepKeys(); } else rerender(); }, 350); });
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors); }catch(e){}
 new MutationObserver(readColors).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
 document.addEventListener('keydown', e => {
   if($('#prac').hidden || e.target.tagName === 'INPUT') return;
+  if(S.view === 'step'){ // keyboard or Bluetooth page-turner pedal
+    if(['Space','ArrowRight','ArrowDown','PageDown','Enter'].includes(e.code)){ e.preventDefault(); moveStep(1); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.code)){ e.preventDefault(); moveStep(-1); }
+    return;
+  }
   if(e.code === 'Space'){ e.preventDefault(); playing ? pause() : play(); }
 });
 
