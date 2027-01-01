@@ -1,0 +1,3018 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f7f6">
+<title>Nhịp Đấu • Trợ lý TFT</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;background:#f3f6f6;color:#112f38;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--teal:#007568;--pale:#e2f6ef;--line:#dce6e6;--ink:#112f38;--grey:#587077;--gold:#e9b058}button,input,select{font:inherit;color:inherit;accent-color:var(--teal)}button{touch-action:manipulation;cursor:pointer;background:none;border:0;font-weight:650;padding:0;min-height:44px;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.5}button:active{transform:scale(.975)}:focus-visible{outline:3px solid #d98f27;outline-offset:2px}svg{display:block;flex-shrink:0}a{color:var(--teal);text-underline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1.1px;line-height:1.18}h2{font-size:21px;letter-spacing:-.6px}h3{font-size:17px;letter-spacing:-.3px}small,.small{font-size:13px;color:var(--grey)}.muted{color:var(--grey);font-size:14px}.row,.btn,.nav button,.logo,.tag,.chip{display:flex;align-items:center;gap:8px}.wrap{flex-wrap:wrap}.between{justify-content:space-between}.grow{flex:1;min-width:0}.stack{display:grid;gap:14px;min-width:0}.stack>*{min-width:0}.btn{border-radius:13px;justify-content:center;padding:10px 15px;min-height:46px;font-size:15px;background:#eef4f4}.outline{background:white;border:1px solid var(--line)}.mint,.on{background:var(--pale);color:var(--teal)}.primary{background:var(--teal);color:white}.full{width:100%}.ic{width:21px;height:21px}.icon{display:grid;place-items:center;min-width:44px;border-radius:12px}.txt{font-size:14px;color:var(--teal)}.box{width:min(1130px,94%);margin:auto}.head{background:white;border-bottom:1px solid var(--line)}.head .box{height:72px}.logo{font-size:23px;font-weight:850;letter-spacing:-1px;gap:10px}.logo b{font-size:13px;letter-spacing:.5px;background:#133c43;color:#ffe2a6;padding:2px 6px;border-radius:6px}.nav{display:flex;gap:12px}.nav button{padding:9px 14px;color:var(--grey);font-size:15px;border-radius:12px;justify-content:center}.nav .active{background:var(--pale);color:var(--teal)}main{padding:22px 0 80px}.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;background:linear-gradient(112deg,#072931,#0c4850 65%,#348782);color:white;padding:25px 30px;margin-bottom:22px}.hero>svg{position:absolute;right:0;top:0;height:100%;width:64%;z-index:-1}.hero .tag{display:inline-flex;background:#f9d897;color:#203638;font-weight:800;letter-spacing:1px;font-size:12px;border-radius:6px;padding:4px 9px}.hero h1{margin:10px 0 6px}.hero button{color:#c6e5e4;font-size:14px;font-weight:500;min-height:28px}.hero .ic{width:16px;height:16px}.layout{display:grid;grid-template-columns:1fr 1.04fr;align-items:start;gap:24px}.panel,.card{background:white;border-radius:20px;border:1px solid var(--line);box-shadow:0 3px 6px #14334104;min-width:0}.panel{padding:21px}.panel>.row h2,.panel h3,.title{display:flex;align-items:center;gap:9px}.panel h3>.ic,.title>.ic,.accent{color:var(--teal)}.rule{height:1px;background:var(--line);margin:18px 0}.count,.tag{border-radius:9px;padding:4px 9px;font-size:13px;font-weight:700;background:#edf3f3;color:#3d5e67;display:inline-flex;gap:5px;align-items:center}.count{background:var(--pale);color:var(--teal);min-width:26px;text-align:center}.heart{color:#d04c5c}.hp{display:flex;justify-content:space-between;gap:12px;align-items:center}.hp input[type=range]{flex:1;min-width:40px;width:100%;height:36px;margin:0;accent-color:#d44d60}.hp input[type=number]{width:64px;text-align:center;border-radius:12px;padding:7px 2px;border:1px solid #f7cdd2;background:#fff5f5;color:#bf344d;font-size:19px;font-weight:bold;appearance:textfield}.hp input::-webkit-inner-spin-button{appearance:none}.inventory{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:10px 0 14px}.tile{border-radius:14px;border:1px solid var(--line);background:#f8fafa;padding:9px 1px 7px;position:relative;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:14px}.tile.on,.pick.on,.listbtn.on{box-shadow:inset 0 0 0 1.5px var(--teal);background:#e3f7f0;border-color:var(--teal)}.tile em,.pick em{position:absolute;top:-5px;right:-4px;width:22px;border-radius:20px;background:var(--teal);color:white;font-size:13px;font-weight:700;font-style:normal;line-height:22px}.gem{width:47px;height:47px;border-radius:12px;box-shadow:0 2px 4px #001b2930}.actions{display:flex;align-items:center;gap:9px}.actions .btn{flex:1}.chips{display:flex;flex-wrap:wrap;gap:7px}.chips:not(:empty){margin-top:10px}.chip{font-size:14px;min-height:42px;line-height:1.2;border-radius:11px;padding:6px 10px;background:#e9f4f2;color:#154b46;gap:6px}.chip .ic{width:16px}.chip i{font-style:normal;font-size:19px}.chip .gem,.mini .gem{width:30px;height:30px;border-radius:8px}.pickline{text-align:left;display:flex;width:100%;gap:12px;align-items:center}.pickline strong{font-size:17px}.pickline small{font-weight:400;display:block;margin-top:3px}.add{color:var(--teal);background:var(--pale);border-radius:12px;display:grid;place-items:center;width:44px;height:44px}.blockicon{display:grid;place-items:center;color:#256079;background:#edf4f8;border-radius:12px;width:43px;height:43px}.orange{color:#a76318;background:#fff3df}.recHead{margin:0 0 12px}.recHead .txt{min-height:34px}.card{overflow:hidden}.card.best{border:1.5px solid #26988a;box-shadow:0 3px 10px #124c4b0a}.top{display:flex;text-align:left;width:100%;gap:13px;align-items:center;padding:17px 19px}.best .top{background:linear-gradient(110deg,#e1f6ef,#f6fffc)}.besttag{background:#0d4d4b;color:#ffe2a4}.besttag .ic{width:16px;height:16px}.top h3{font-size:19px;line-height:1.25;margin:6px 0}.best h3{font-size:22px}.meta{font-size:14px;color:#48626a;font-weight:450;display:flex;gap:6px 14px;flex-wrap:wrap}.meta b{color:#143b41}.score{width:74px;height:74px;flex-shrink:0;border-radius:100%;display:grid;place-items:center;background:conic-gradient(var(--teal) var(--value),#d9e8e6 0)}.score span{background:white;width:calc(100% - 9px);height:calc(100% - 9px);border-radius:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--teal);font-size:25px;font-weight:800;line-height:1.1}.score small{font-size:12px;font-weight:550}.explain{display:flex;align-items:center;gap:6px;color:#215952;padding:11px 18px;background:#f3faf8;font-size:14px}.explain .ic{width:17px}.detail{padding:16px 18px}.sub{font-size:12px;font-weight:800;letter-spacing:1px;color:#536b72;text-transform:uppercase}.gearline{display:flex;gap:11px;align-items:center;padding:6px 0;text-align:left;width:100%;font-size:15px}.gearline .gem{width:38px;height:38px;border-radius:10px}.gearline small,.listbtn small{display:block;font-weight:450}.gearline .tag{font-size:12px}.good{background:#d9f5e6;color:#11684e}.roster{display:flex;gap:6px;flex-wrap:wrap}.unit{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:#f4f6f7;border-radius:9px;padding:5px 8px 5px 5px;min-height:40px}.avatar{width:34px;height:34px;flex-shrink:0;display:inline-grid;place-items:center;font-weight:800;font-size:15px;color:white;background:linear-gradient(140deg,#ffffff25,transparent 65%),var(--c);border-radius:10px;box-shadow:inset 0 0 0 2px #ffffff22;letter-spacing:-.3px}.unit .avatar{font-size:13px;width:27px;height:27px;border-radius:7px}.unit.on{background:var(--pale)}.note{font-size:14px;background:#f2f6f6;border-radius:12px;color:#385860;padding:12px}.note.warn{background:#fff2de;color:#935419}.foot{font-size:13px;color:var(--grey);text-align:center;margin:16px 0}.dock{display:none}.results{min-width:0}.more{color:var(--teal);font-size:14px;min-height:40px}details summary{cursor:pointer;font-weight:650;color:var(--teal);padding:10px 0;font-size:15px}details+details{border-top:1px solid var(--line)}
+dialog{width:min(570px,100%);max-height:88dvh;border:0;border-radius:22px;color:var(--ink);padding:0;box-shadow:0 18px 60px #071a3340}dialog::backdrop{background:#051f30a6;backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}.dlghead{position:sticky;top:0;z-index:2;background:white;padding:13px 18px 10px;border-bottom:1px solid var(--line)}.dlgbody{padding:16px 18px 22px;min-height:110px}.dlgbody.scroll{height:58dvh;overflow:auto}.dlgfoot{padding:10px 18px max(env(safe-area-inset-bottom),14px);background:white;border-top:1px solid var(--line);position:sticky;bottom:0}.tabs{display:flex;gap:4px;background:#edf2f3;padding:4px;border-radius:14px}.tabs button{flex:1;font-size:14px;min-height:40px;border-radius:10px}.tabs .sel{background:white;box-shadow:0 1px 4px #153d4515;color:var(--teal)}input[type=search],input[type=text],select{border-radius:12px;padding:11px;border:1px solid #cadada;background:white;min-width:0;width:100%;height:46px}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg width='18' height='14' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 4 5 5 5-5' stroke='%2347636a' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:32px}label{display:block;font-size:14px;font-weight:600}label input,label select{margin-top:6px}.filter{display:flex;gap:7px;overflow:auto;scrollbar-width:none}.filter button{min-width:43px;border:1px solid var(--line);border-radius:11px;padding:6px;min-height:40px;font-size:14px}.filter .sel{background:var(--teal);color:white}.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(93px,1fr));gap:9px}.pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 3px;font-size:14px;line-height:1.15;border-radius:13px;background:#f7f9fa;border:1px solid var(--line);overflow-wrap:anywhere}.pick .avatar{height:42px;width:42px;font-size:18px}.pick small{font-size:12px}.listbtn{width:100%;display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;text-align:left;align-items:center;font-size:15px}.listbtn+.listbtn{margin-top:7px}.listbtn .ic{color:var(--teal)}.secondary{max-width:780px;margin:auto}.bigmic{width:92px;height:92px;border-radius:50%;background:var(--teal);color:white;display:grid;place-items:center;margin:18px auto;box-shadow:0 0 0 9px var(--pale)}.bigmic .ic{width:40px;height:40px}.listening{background:#b93951;box-shadow:0 0 0 10px #ffebed}.center{text-align:center}.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.ranks button{font-size:22px;border-radius:12px;min-height:56px}.toast{position:fixed;bottom:140px;left:50%;transform:translateX(-50%);background:#163e44;color:white;padding:10px 16px;z-index:6;border-radius:14px;width:max-content;max-width:92%;text-align:center;font-size:14px;pointer-events:none}.toast:empty,[hidden]{display:none!important}.log{padding:12px 0;border-bottom:1px solid var(--line)}.prose p{font-size:15px;margin:8px 0 12px}.prose a{display:block;padding:7px 0}.prose h3{margin-top:14px}progress{width:100%;height:12px}.mobile{display:none}
+@media(min-width:901px){.left{position:sticky;top:14px}.tile:hover,.pick:hover,.btn.outline:hover,.listbtn:hover,.chip:hover{border-color:var(--teal);background:#e9f6f2}.nav button:hover{color:var(--teal)}}
+@media(max-width:900px){.box{width:min(94%,650px)}.layout{display:block}.head .box{height:60px}.logo{font-size:21px}.nav{position:fixed;inset:auto 0 0;background:white;justify-content:space-evenly;border-top:1px solid var(--line);z-index:4;padding:5px 4px calc(5px + env(safe-area-inset-bottom));gap:0}.nav button{flex-direction:column;gap:3px;font-size:12px;padding:3px;flex:1;min-height:50px}.nav .active{background:none}.nav .ic{width:23px;height:23px}.dock{display:flex;gap:10px;position:fixed;bottom:calc(60px + env(safe-area-inset-bottom));left:0;right:0;background:white;z-index:3;padding:10px max(4%,(100% - 620px)/2);box-shadow:0 -5px 16px #0a292b0a}.dock .btn{min-height:50px;font-size:16px}.hero{margin-bottom:14px;padding:19px}.hero>svg{width:60%;right:-7%}.hero button{font-size:13px}.hero h1{font-size:23px}.hero .tag{font-size:11px}.results{margin-top:20px}.panel{padding:16px}.desktop{display:none}.mobile{display:flex}main{padding:14px 0 calc(154px + env(safe-area-inset-bottom))}.rule{margin:14px 0}.tile{font-size:13px}.inventory{gap:8px}.head .btn{min-height:42px;font-size:14px;padding:8px 12px}.recHead h2{font-size:20px}.gem{width:43px;height:43px}.pickgrid{grid-template-columns:repeat(4,1fr)}.top{padding:15px;gap:7px}.detail{padding:14px}.best h3{font-size:19px}.score{width:65px;height:65px}.score span{font-size:22px}.actions .btn{font-size:14px;padding:9px}.small{font-size:13px}}
+@media(max-width:600px){dialog{margin:auto 0 0;max-width:100%;border-radius:22px 22px 0 0;max-height:95dvh}.dlghead,.dlgbody{padding:12px 14px}.dlgbody.scroll{height:55dvh}.pickgrid{gap:7px}.pick{font-size:13px}.hero{padding:16px 14px}.hero h1{font-size:clamp(18px,5.5vw,24px)}.hero>svg{width:62%;right:-10%}.hero button{font-size:12px}.tile{padding:7px 0 6px}.pickline small{font-size:13px}.blockicon{width:39px;height:39px}.tag{font-size:12px}.meta{gap:5px 9px;font-size:13px}.explain{font-size:13px;padding:11px 14px}.hp{gap:9px}.recHead .txt{font-size:13px}}
+@media(max-width:365px){.panel{padding:12px}.inventory{gap:5px}.tile{font-size:12px}.gem{width:38px;height:38px}.hero>svg{right:-14%}.pickgrid{grid-template-columns:repeat(3,1fr)}.nav button{font-size:11px}.logo{gap:5px;font-size:19px}.pickline{gap:8px}.pickline small{font-size:12px}.top h3{font-size:17px}}
+</style></head>
+<body><header class="head"><div class="box row between"><div class="logo"><svg width="36" height="40" viewBox="0 0 40 44"><path fill="#086d64" d="M20 1 39 12 37 33 20 43 3 33 1 12Z"/><path fill="#fff" d="M9 13 14 15 14 29 9 26ZM26 15 31 13 31 26 26 29Z"/><path fill="#ffda86" d="M20 7 24 14 22 32 20 36 18 32 16 14Z"/></svg>Nhịp Đấu <b>TFT</b></div><nav class="nav" id="nav"></nav><button id="new" class="btn outline" data-a="new"></button></div></header>
+<main class="box" id="main"></main><div id="dock"></div><dialog id="dlg"></dialog><div role="status" class="toast" id="toast"></div>
+<noscript>Hãy mở bằng trình duyệt có bật JavaScript để dùng ứng dụng.</noscript>
+<!-- DỮ LIỆU TFT • Thay toàn bộ JSON này khi đổi bản. Chỉ số mảnh bắt đầu từ 0 trong parts. units = [giá, tộc/hệ, cần mở khóa]. -->
+<script id="tft-data" type="application/json">
+{
+  "units": {
+    "Elise": [
+      1,
+      [
+        "Ionic Spark",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "Gnar": [
+      1,
+      [
+        "Pentakill",
+        "Xạ Thuật Sư"
+      ],
+      0
+    ],
+    "Katarina": [
+      1,
+      [
+        "Cổ Điển",
+        "Đồ Tể"
+      ],
+      0
+    ],
+    "Kayn": [
+      1,
+      [
+        "Heartsteel",
+        "Đồ Tể"
+      ],
+      0
+    ],
+    "Kennen": [
+      1,
+      [
+        "True Damage",
+        "Vệ Sĩ"
+      ],
+      0
+    ],
+    "Kobuko": [
+      1,
+      [
+        "Hyperpop",
+        "Hát Chính"
+      ],
+      1
+    ],
+    "Lillia": [
+      1,
+      [
+        "K/DA",
+        "Vệ Sĩ"
+      ],
+      0
+    ],
+    "Neeko": [
+      1,
+      [
+        "K/DA",
+        "Diễn Tiếp",
+        "Phi Thường"
+      ],
+      0
+    ],
+    "Olaf": [
+      1,
+      [
+        "Pentakill",
+        "Rock",
+        "Dũng Sĩ"
+      ],
+      0
+    ],
+    "Sett": [
+      1,
+      [
+        "Heartsteel",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "Taric": [
+      1,
+      [
+        "Pop Bãi Biển",
+        "Dũng Sĩ"
+      ],
+      0
+    ],
+    "Varus": [
+      1,
+      [
+        "Rock",
+        "Diễn Tiếp"
+      ],
+      0
+    ],
+    "Yunara": [
+      1,
+      [
+        "Ionic Spark",
+        "Tốc Kích"
+      ],
+      0
+    ],
+    "Ziggs": [
+      1,
+      [
+        "Hyperpop",
+        "Pháp Sư",
+        "Tốc Kích"
+      ],
+      0
+    ],
+    "Zoe": [
+      1,
+      [
+        "Pop Bãi Biển",
+        "Pháp Sư"
+      ],
+      0
+    ],
+    "Annie": [
+      2,
+      [
+        "Ionic Spark",
+        "Pháp Sư",
+        "Dũng Sĩ"
+      ],
+      0
+    ],
+    "Ashe": [
+      2,
+      [
+        "Pop Bãi Biển",
+        "Tốc Kích"
+      ],
+      1
+    ],
+    "Camille": [
+      2,
+      [
+        "Rock",
+        "Đồ Tể"
+      ],
+      0
+    ],
+    "Ezreal": [
+      2,
+      [
+        "Heartsteel",
+        "Diễn Tiếp"
+      ],
+      0
+    ],
+    "Gragas": [
+      2,
+      [
+        "K/DA",
+        "Dũng Sĩ"
+      ],
+      0
+    ],
+    "Illaoi": [
+      2,
+      [
+        "Illbeats",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "Jax": [
+      2,
+      [
+        "EDM",
+        "Vệ Sĩ",
+        "Tốc Kích"
+      ],
+      0
+    ],
+    "Karthus": [
+      2,
+      [
+        "Pentakill",
+        "Pháp Sư"
+      ],
+      0
+    ],
+    "Lucian": [
+      2,
+      [
+        "Jazz",
+        "Nhạc Sĩ Tạo Hit",
+        "Diễn Tiếp"
+      ],
+      0
+    ],
+    "Lulu": [
+      2,
+      [
+        "Hyperpop",
+        "Biên Đạo"
+      ],
+      1
+    ],
+    "Lux": [
+      2,
+      [
+        "Ionic Spark",
+        "Phi Thường"
+      ],
+      0
+    ],
+    "Nasus": [
+      2,
+      [
+        "Cổ Điển",
+        "Vệ Sĩ"
+      ],
+      0
+    ],
+    "Qiyana": [
+      2,
+      [
+        "True Damage",
+        "Ngoại Đạo"
+      ],
+      0
+    ],
+    "Renata Glasc": [
+      2,
+      [
+        "Cổ Điển",
+        "Biên Đạo"
+      ],
+      0
+    ],
+    "Renekton": [
+      2,
+      [
+        "Pop Bãi Biển",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "Samira": [
+      2,
+      [
+        "Cổ Điển",
+        "Ngoại Đạo",
+        "Xạ Thuật Sư"
+      ],
+      1
+    ],
+    "Seraphine": [
+      2,
+      [
+        "Indie / Tân Binh / Siêu Sao"
+      ],
+      1
+    ],
+    "Tristana": [
+      2,
+      [
+        "Hyperpop",
+        "Nhạc Sĩ Tạo Hit"
+      ],
+      1
+    ],
+    "Amumu": [
+      3,
+      [
+        "Emo"
+      ],
+      0
+    ],
+    "Bard": [
+      3,
+      [
+        "Jazz",
+        "Tốc Kích"
+      ],
+      0
+    ],
+    "Braum": [
+      3,
+      [
+        "Illbeats",
+        "Dũng Sĩ"
+      ],
+      0
+    ],
+    "Briar": [
+      3,
+      [
+        "Ionic Spark",
+        "Đồ Tể"
+      ],
+      0
+    ],
+    "Draven": [
+      3,
+      [
+        "Illbeats",
+        "Xạ Thuật Sư"
+      ],
+      0
+    ],
+    "Ekko": [
+      3,
+      [
+        "True Damage",
+        "Dũng Sĩ",
+        "Phi Thường"
+      ],
+      0
+    ],
+    "Evelynn": [
+      3,
+      [
+        "K/DA",
+        "Ngoại Đạo"
+      ],
+      1
+    ],
+    "Galio": [
+      3,
+      [
+        "Jazz",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "K'Sante": [
+      3,
+      [
+        "Heartsteel",
+        "Vệ Sĩ"
+      ],
+      0
+    ],
+    "Kai'Sa": [
+      3,
+      [
+        "K/DA",
+        "Xạ Thuật Sư"
+      ],
+      0
+    ],
+    "Malzahar": [
+      3,
+      [
+        "Nhạc Sĩ",
+        "Phi Thường"
+      ],
+      0
+    ],
+    "Senna": [
+      3,
+      [
+        "True Damage",
+        "Nhạc Sĩ Tạo Hit"
+      ],
+      0
+    ],
+    "Swain": [
+      3,
+      [
+        "Rock",
+        "Pháp Sư",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "Syndra": [
+      3,
+      [
+        "Pop Bãi Biển",
+        "Biên Đạo"
+      ],
+      0
+    ],
+    "Tibbers": [
+      3,
+      [
+        "Ionic Spark",
+        "Vệ Sĩ"
+      ],
+      1
+    ],
+    "Viego": [
+      3,
+      [
+        "Pentakill",
+        "Biên Đạo",
+        "Đồ Tể"
+      ],
+      0
+    ],
+    "Ahri": [
+      4,
+      [
+        "K/DA",
+        "Biên Đạo"
+      ],
+      0
+    ],
+    "Alistar": [
+      4,
+      [
+        "Đồng Quê"
+      ],
+      1
+    ],
+    "Alune": [
+      4,
+      [
+        "Heartsteel",
+        "Quản Lý",
+        "Phi Thường"
+      ],
+      1
+    ],
+    "Aurora": [
+      4,
+      [
+        "Ionic Spark",
+        "Ngoại Đạo"
+      ],
+      0
+    ],
+    "Garen": [
+      4,
+      [
+        "Synthwave",
+        "Biên Đạo"
+      ],
+      0
+    ],
+    "Graves": [
+      4,
+      [
+        "Pop Bãi Biển",
+        "Ngoại Đạo"
+      ],
+      0
+    ],
+    "Jhin": [
+      4,
+      [
+        "Cổ Điển",
+        "Diễn Tiếp"
+      ],
+      0
+    ],
+    "Jinx": [
+      4,
+      [
+        "Ionic Spark",
+        "Nhạc Sĩ Tạo Hit"
+      ],
+      1
+    ],
+    "Kayle": [
+      4,
+      [
+        "Pentakill",
+        "Tốc Kích"
+      ],
+      1
+    ],
+    "Leona": [
+      4,
+      [
+        "K/DA",
+        "Vệ Sĩ",
+        "Quản Lý"
+      ],
+      0
+    ],
+    "Locke": [
+      4,
+      [
+        "Rock",
+        "Tốc Kích"
+      ],
+      0
+    ],
+    "Mel": [
+      4,
+      [
+        "R&B",
+        "Pháp Sư"
+      ],
+      0
+    ],
+    "Shyvana": [
+      4,
+      [
+        "Ionic Spark",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "Thresh": [
+      4,
+      [
+        "Cổ Điển",
+        "Hát Chính"
+      ],
+      1
+    ],
+    "Vayne": [
+      4,
+      [
+        "Rock",
+        "Xạ Thuật Sư"
+      ],
+      1
+    ],
+    "Ngộ Không": [
+      4,
+      [
+        "Cổ Phong"
+      ],
+      1
+    ],
+    "Xayah": [
+      4,
+      [
+        "Cổ Phong",
+        "Nhạc Sĩ Tạo Hit"
+      ],
+      0
+    ],
+    "Yasuo": [
+      4,
+      [
+        "True Damage",
+        "Đồ Tể"
+      ],
+      1
+    ],
+    "Yone": [
+      4,
+      [
+        "Heartsteel",
+        "Đồ Tể"
+      ],
+      0
+    ],
+    "Yorick": [
+      4,
+      [
+        "Pentakill",
+        "Dũng Sĩ"
+      ],
+      0
+    ],
+    "Yuumi": [
+      4,
+      [
+        "Illbeats",
+        "Diễn Tiếp"
+      ],
+      0
+    ],
+    "Zac": [
+      4,
+      [
+        "Pop Bãi Biển",
+        "Dũng Sĩ"
+      ],
+      1
+    ],
+    "Akali (K/DA)": [
+      5,
+      [
+        "K/DA"
+      ],
+      1
+    ],
+    "Akali (True Damage)": [
+      5,
+      [
+        "True Damage",
+        "Ngẫu Hứng"
+      ],
+      1
+    ],
+    "Aphelios": [
+      5,
+      [
+        "Heartsteel"
+      ],
+      1
+    ],
+    "Dr. Mundo": [
+      5,
+      [
+        "Hãng Đĩa",
+        "Quản Lý"
+      ],
+      0
+    ],
+    "Gwen": [
+      5,
+      [
+        "Ionic Spark",
+        "Du Dương"
+      ],
+      1
+    ],
+    "Janna": [
+      5,
+      [
+        "Cổ Phong",
+        "Ân Phong",
+        "Phi Thường"
+      ],
+      1
+    ],
+    "Lee Sin": [
+      5,
+      [
+        "Cổ Phong"
+      ],
+      1
+    ],
+    "Miss Fortune": [
+      5,
+      [
+        "8-Bit",
+        "Nhạc Sĩ Tạo Hit"
+      ],
+      0
+    ],
+    "Mordekaiser": [
+      5,
+      [
+        "Pentakill"
+      ],
+      1
+    ],
+    "Nidalee": [
+      5,
+      [
+        "Mariachi",
+        "Biên Đạo"
+      ],
+      0
+    ],
+    "Nunu & Willump": [
+      5,
+      [
+        "Disco",
+        "Hát Chính"
+      ],
+      0
+    ],
+    "Pyke": [
+      5,
+      [
+        "Rock",
+        "Ngoại Đạo"
+      ],
+      1
+    ],
+    "Rell": [
+      5,
+      [
+        "R&B",
+        "Beat Master"
+      ],
+      0
+    ],
+    "Taliyah": [
+      5,
+      [
+        "Pop Bãi Biển",
+        "Diễn Tiếp"
+      ],
+      1
+    ],
+    "Teemo": [
+      5,
+      [
+        "Hyperpop",
+        "Khuấy Động"
+      ],
+      1
+    ],
+    "Twisted Fate": [
+      5,
+      [
+        "Tango",
+        "Xạ Thuật Sư"
+      ],
+      0
+    ],
+    "Vi": [
+      5,
+      [
+        "EDM",
+        "Dũng Sĩ"
+      ],
+      0
+    ],
+    "Vladimir": [
+      5,
+      [
+        "Cổ Điển",
+        "Pháp Sư"
+      ],
+      1
+    ],
+    "Zeri": [
+      5,
+      [
+        "Goth",
+        "Tốc Kích"
+      ],
+      0
+    ],
+    "Baron Nashor": [
+      7,
+      [
+        "Quái Vật Solo"
+      ],
+      1
+    ],
+    "Rakan": [
+      7,
+      [
+        "Nhóm Nhạc Nam",
+        "Biên Đạo"
+      ],
+      1
+    ],
+    "Smeech": [
+      7,
+      [
+        "Jazz",
+        "Đồ Tể"
+      ],
+      1
+    ],
+    "Sona": [
+      7,
+      [
+        "Nhà Sản Xuất",
+        "Kết Hợp"
+      ],
+      1
+    ]
+  },
+  "items": {
+    "Kiếm Tử Thần": [
+      0,
+      0
+    ],
+    "Diệt Khổng Lồ": [
+      0,
+      1
+    ],
+    "Kiếm Súng Hextech": [
+      0,
+      2
+    ],
+    "Ngọn Giáo Shojin": [
+      0,
+      3
+    ],
+    "Áo Choàng Bóng Tối": [
+      0,
+      4
+    ],
+    "Huyết Kiếm": [
+      0,
+      5
+    ],
+    "Móng Vuốt Sterak": [
+      0,
+      6
+    ],
+    "Vô Cực Kiếm": [
+      0,
+      7
+    ],
+    "Bùa Đỏ": [
+      1,
+      1
+    ],
+    "Cuồng Đao Guinsoo": [
+      1,
+      2
+    ],
+    "Trượng Hư Vô": [
+      1,
+      3
+    ],
+    "Quyền Năng Khổng Lồ": [
+      1,
+      4
+    ],
+    "Thịnh Nộ Thủy Quái": [
+      1,
+      5
+    ],
+    "Nanh Nashor": [
+      1,
+      6
+    ],
+    "Cung Xanh": [
+      1,
+      7
+    ],
+    "Mũ Phù Thủy Rabadon": [
+      2,
+      2
+    ],
+    "Quyền Trượng Thiên Thần": [
+      2,
+      3
+    ],
+    "Vương Miện Hoàng Gia": [
+      2,
+      4
+    ],
+    "Nỏ Sét": [
+      2,
+      5
+    ],
+    "Quỷ Thư Morello": [
+      2,
+      6
+    ],
+    "Găng Bảo Thạch": [
+      2,
+      7
+    ],
+    "Bùa Xanh": [
+      3,
+      3
+    ],
+    "Lời Thề Hộ Vệ": [
+      3,
+      4
+    ],
+    "Mũ Thích Nghi": [
+      3,
+      5
+    ],
+    "Giáp Tâm Linh": [
+      3,
+      6
+    ],
+    "Bàn Tay Công Lý": [
+      3,
+      7
+    ],
+    "Áo Choàng Gai": [
+      4,
+      4
+    ],
+    "Thú Tượng Thạch Giáp": [
+      4,
+      5
+    ],
+    "Áo Choàng Lửa": [
+      4,
+      6
+    ],
+    "Trái Tim Kiên Định": [
+      4,
+      7
+    ],
+    "Vuốt Rồng": [
+      5,
+      5
+    ],
+    "Giáp Vai Nguyệt Thần": [
+      5,
+      6
+    ],
+    "Áo Choàng Thủy Ngân": [
+      5,
+      7
+    ],
+    "Giáp Máu Warmog": [
+      6,
+      6
+    ],
+    "Chùy Đoản Côn": [
+      6,
+      7
+    ],
+    "Găng Đạo Tặc": [
+      7,
+      7
+    ],
+    "Ấn Pentakill": [
+      0,
+      8
+    ],
+    "Ấn Cổ Điển": [
+      1,
+      8
+    ],
+    "Ấn K/DA": [
+      2,
+      8
+    ],
+    "Ấn Pop Bãi Biển": [
+      3,
+      8
+    ],
+    "Ấn Heartsteel": [
+      4,
+      8
+    ],
+    "Ấn Ionic Spark": [
+      5,
+      8
+    ],
+    "Ấn Illbeats": [
+      6,
+      8
+    ],
+    "Ấn Rock": [
+      7,
+      8
+    ],
+    "Ấn Nhạc Sĩ Tạo Hit": [
+      0,
+      9
+    ],
+    "Ấn Tốc Kích": [
+      1,
+      9
+    ],
+    "Ấn Pháp Sư": [
+      2,
+      9
+    ],
+    "Ấn Phi Thường": [
+      3,
+      9
+    ],
+    "Ấn Vệ Sĩ": [
+      4,
+      9
+    ],
+    "Ấn Đồ Tể": [
+      5,
+      9
+    ],
+    "Ấn Hát Chính": [
+      6,
+      9
+    ],
+    "Ấn Ngoại Đạo": [
+      7,
+      9
+    ],
+    "Vương Miện Chiến Thuật Gia": [
+      8,
+      8
+    ],
+    "Áo Choàng Chiến Thuật Gia": [
+      8,
+      9
+    ],
+    "Khiên Chiến Thuật Gia": [
+      9,
+      9
+    ]
+  },
+  "traits": {
+    "Pop Bãi Biển": [
+      3,
+      5,
+      7
+    ],
+    "Cổ Điển": [
+      2,
+      4,
+      6
+    ],
+    "EDM": [
+      2
+    ],
+    "Cổ Phong": [
+      2,
+      3,
+      4
+    ],
+    "Heartsteel": [
+      1,
+      3,
+      5,
+      7
+    ],
+    "Hyperpop": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Illbeats": [
+      2,
+      3,
+      4
+    ],
+    "Ionic Spark": [
+      3,
+      5,
+      7
+    ],
+    "Jazz": [
+      2,
+      3,
+      4
+    ],
+    "K/DA": [
+      3,
+      5,
+      7,
+      10,
+      13,
+      15
+    ],
+    "Pentakill": [
+      3,
+      5,
+      7
+    ],
+    "R&B": [
+      1,
+      2
+    ],
+    "Rock": [
+      3,
+      4,
+      5,
+      7
+    ],
+    "True Damage": [
+      3,
+      5
+    ],
+    "Pháp Sư": [
+      2,
+      4,
+      6
+    ],
+    "Vệ Sĩ": [
+      2,
+      4,
+      6
+    ],
+    "Biên Đạo": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Diễn Tiếp": [
+      2,
+      4
+    ],
+    "Hát Chính": [
+      2,
+      4,
+      6
+    ],
+    "Nhạc Sĩ Tạo Hit": [
+      2,
+      4
+    ],
+    "Dũng Sĩ": [
+      2,
+      4,
+      6
+    ],
+    "Quản Lý": [
+      2,
+      3,
+      4
+    ],
+    "Phi Thường": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Ngoại Đạo": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Đồ Tể": [
+      2,
+      4,
+      6
+    ],
+    "Tốc Kích": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Xạ Thuật Sư": [
+      2,
+      3,
+      4
+    ],
+    "8-Bit": [
+      1
+    ],
+    "Beat Master": [
+      1
+    ],
+    "Nhóm Nhạc Nam": [
+      1
+    ],
+    "Kết Hợp": [
+      3,
+      5
+    ],
+    "Nhạc Sĩ": [
+      1
+    ],
+    "Đồng Quê": [
+      1
+    ],
+    "Disco": [
+      1
+    ],
+    "Emo": [
+      1
+    ],
+    "Ngẫu Hứng": [
+      1
+    ],
+    "Goth": [
+      1
+    ],
+    "Khuấy Động": [
+      1
+    ],
+    "Indie / Tân Binh / Siêu Sao": [
+      1
+    ],
+    "Mariachi": [
+      1
+    ],
+    "Du Dương": [
+      1
+    ],
+    "Quái Vật Solo": [
+      1
+    ],
+    "Nhà Sản Xuất": [
+      1
+    ],
+    "Hãng Đĩa": [
+      1
+    ],
+    "Synthwave": [
+      1
+    ],
+    "Tango": [
+      1
+    ],
+    "Ân Phong": [
+      1
+    ]
+  },
+  "parts": [
+    "Kiếm B.F.",
+    "Cung Gỗ",
+    "Gậy Quá Khổ",
+    "Nước Mắt Nữ Thần",
+    "Giáp Lưới",
+    "Áo Choàng Bạc",
+    "Đai Khổng Lồ",
+    "Găng Đấu Tập",
+    "Xẻng Vàng",
+    "Chảo Vàng"
+  ],
+  "comps": [
+    {
+      "name": "Mordekaiser & Mel Pentakill",
+      "avg": 3.93,
+      "top": 60.5,
+      "style": "Fast 9",
+      "roll": 8,
+      "team": {
+        "Mordekaiser": [
+          "Cuồng Đao Guinsoo",
+          "Áo Choàng Bóng Tối",
+          "Huyết Kiếm"
+        ],
+        "Mel": [
+          "Trượng Hư Vô",
+          "Quỷ Thư Morello",
+          "Ngọn Giáo Shojin"
+        ],
+        "Yorick": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Garen": [
+          "Móng Vuốt Sterak",
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh"
+        ],
+        "Nidalee": [],
+        "Rell": [],
+        "Viego": [],
+        "Karthus": [],
+        "Olaf": []
+      }
+    },
+    {
+      "name": "Qiyana Ngoại Đạo Reroll",
+      "avg": 4.1,
+      "top": 58.3,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Qiyana": [
+          "Áo Choàng Bóng Tối",
+          "Bàn Tay Công Lý",
+          "Bàn Tay Công Lý"
+        ],
+        "Evelynn": [
+          "Mũ Phù Thủy Rabadon",
+          "Nanh Nashor",
+          "Găng Bảo Thạch"
+        ],
+        "Gragas": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Vai Nguyệt Thần",
+          "Giáp Tâm Linh"
+        ],
+        "Ekko": [],
+        "Graves": [
+          "Móng Vuốt Sterak",
+          "Bàn Tay Công Lý",
+          "Huyết Kiếm"
+        ],
+        "K'Sante": [],
+        "Kennen": [],
+        "Aurora": []
+      }
+    },
+    {
+      "name": "Aurora/Graves Ngoại Đạo",
+      "avg": 4.1,
+      "top": 57.5,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Graves": [
+          "Bàn Tay Công Lý",
+          "Huyết Kiếm",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Aurora": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Mũ Phù Thủy Rabadon"
+        ],
+        "Pyke": [
+          "Bàn Tay Công Lý",
+          "Áo Choàng Bóng Tối",
+          "Huyết Kiếm"
+        ],
+        "Evelynn": [],
+        "Qiyana": [],
+        "Leona": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Ekko": [],
+        "Samira": []
+      }
+    },
+    {
+      "name": "Jax Vệ Sĩ Reroll",
+      "avg": 4.14,
+      "top": 56.1,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Jax": [
+          "Huyết Kiếm",
+          "Ngọn Giáo Shojin",
+          "Quyền Năng Khổng Lồ"
+        ],
+        "Seraphine": [
+          "Quỷ Thư Morello",
+          "Trượng Hư Vô",
+          "Ngọn Giáo Shojin"
+        ],
+        "Nasus": [
+          "Vương Miện Hoàng Gia",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Kennen": [],
+        "Lillia": [],
+        "Leona": [],
+        "K'Sante": [],
+        "Vi": []
+      }
+    },
+    {
+      "name": "Ashe Dũng Sĩ Reroll",
+      "avg": 4.16,
+      "top": 58.2,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Ashe": [
+          "Kiếm Tử Thần",
+          "Vô Cực Kiếm",
+          "Cung Xanh"
+        ],
+        "Annie": [
+          "Thú Tượng Thạch Giáp",
+          "Vương Miện Hoàng Gia",
+          "Giáp Tâm Linh"
+        ],
+        "Lulu": [
+          "Ngọn Giáo Shojin",
+          "Quyền Trượng Thiên Thần",
+          "Bùa Xanh"
+        ],
+        "Taric": [
+          "Giáp Máu Warmog",
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh"
+        ],
+        "Zac": [],
+        "Yorick": [],
+        "Syndra": [],
+        "Ziggs": []
+      }
+    },
+    {
+      "name": "Draven/Kai'Sa Xạ Thuật Sư",
+      "avg": 4.17,
+      "top": 55,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Draven": [
+          "Vô Cực Kiếm",
+          "Ngọn Giáo Shojin",
+          "Cung Xanh"
+        ],
+        "Kai'Sa": [
+          "Cuồng Đao Guinsoo",
+          "Thịnh Nộ Thủy Quái",
+          "Cung Xanh"
+        ],
+        "Amumu": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Braum": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Twisted Fate": [],
+        "Vayne": [],
+        "Gragas": []
+      }
+    },
+    {
+      "name": "Draven Illbeats Reroll",
+      "avg": 4.2,
+      "top": 54.7,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Draven": [
+          "Vô Cực Kiếm",
+          "Ngọn Giáo Shojin",
+          "Chùy Đoản Côn"
+        ],
+        "Kai'Sa": [
+          "Cuồng Đao Guinsoo",
+          "Thịnh Nộ Thủy Quái",
+          "Cung Xanh"
+        ],
+        "Braum": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Swain": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Áo Choàng Lửa"
+        ],
+        "Illaoi": [],
+        "Vayne": [],
+        "Olaf": [],
+        "Gnar": []
+      }
+    },
+    {
+      "name": "Kayle Tốc Kích Fast 8",
+      "avg": 4.3,
+      "top": 55.2,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Kayle": [
+          "Cuồng Đao Guinsoo",
+          "Găng Bảo Thạch",
+          "Chùy Đoản Côn"
+        ],
+        "Mel": [
+          "Trượng Hư Vô",
+          "Ngọn Giáo Shojin",
+          "Quỷ Thư Morello"
+        ],
+        "Yorick": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Locke": [],
+        "Bard": [],
+        "Galio": [],
+        "Swain": [],
+        "Olaf": []
+      }
+    },
+    {
+      "name": "Viego Đồ Tể Reroll",
+      "avg": 4.32,
+      "top": 53.5,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Viego": [
+          "Vô Cực Kiếm",
+          "Bàn Tay Công Lý",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Briar": [
+          "Quyền Năng Khổng Lồ",
+          "Móng Vuốt Sterak",
+          "Huyết Kiếm"
+        ],
+        "Amumu": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Yasuo": [
+          "Bàn Tay Công Lý",
+          "Vô Cực Kiếm",
+          "Huyết Kiếm"
+        ],
+        "Yone": [],
+        "Camille": [],
+        "Kayn": [],
+        "K'Sante": []
+      }
+    },
+    {
+      "name": "Olaf Dũng Sĩ",
+      "avg": 4.34,
+      "top": 54.5,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Olaf": [
+          "Cuồng Đao Guinsoo",
+          "Vô Cực Kiếm",
+          "Thịnh Nộ Thủy Quái"
+        ],
+        "Taric": [
+          "Lời Thề Hộ Vệ",
+          "Giáp Vai Nguyệt Thần",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Graves": [
+          "Bàn Tay Công Lý",
+          "Vô Cực Kiếm",
+          "Móng Vuốt Sterak"
+        ],
+        "Karthus": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Mũ Phù Thủy Rabadon"
+        ],
+        "Yorick": [],
+        "Zac": [],
+        "Braum": [],
+        "Annie": []
+      }
+    },
+    {
+      "name": "Sett Heartsteel",
+      "avg": 4.37,
+      "top": 53.1,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Sett": [
+          "Vô Cực Kiếm",
+          "Bàn Tay Công Lý",
+          "Chùy Đoản Côn"
+        ],
+        "K'Sante": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Vai Nguyệt Thần"
+        ],
+        "Aphelios": [
+          "Cuồng Đao Guinsoo",
+          "Cung Xanh",
+          "Bùa Đỏ"
+        ],
+        "Leona": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Alune": [],
+        "Yone": [],
+        "Ezreal": [],
+        "Kayn": []
+      }
+    },
+    {
+      "name": "Jinx Jazz",
+      "avg": 4.39,
+      "top": 52.8,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Jinx": [
+          "Cuồng Đao Guinsoo",
+          "Vô Cực Kiếm",
+          "Cung Xanh"
+        ],
+        "Shyvana": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Yuumi": [
+          "Ngọn Giáo Shojin",
+          "Găng Bảo Thạch",
+          "Quỷ Thư Morello"
+        ],
+        "Smeech": [
+          "Huyết Kiếm",
+          "Móng Vuốt Sterak",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Mel": [],
+        "Galio": [],
+        "Braum": [],
+        "Lucian": [],
+        "Annie": []
+      }
+    },
+    {
+      "name": "Jhin Cổ Điển",
+      "avg": 4.4,
+      "top": 51.6,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Jhin": [
+          "Vô Cực Kiếm",
+          "Cung Xanh",
+          "Kiếm Tử Thần"
+        ],
+        "Thresh": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Vladimir": [
+          "Quỷ Thư Morello",
+          "Bùa Xanh",
+          "Mũ Thích Nghi"
+        ],
+        "Mel": [
+          "Quỷ Thư Morello",
+          "Trượng Hư Vô",
+          "Ngọn Giáo Shojin"
+        ],
+        "Nasus": [],
+        "Galio": [],
+        "K'Sante": [],
+        "Lucian": []
+      }
+    },
+    {
+      "name": "Jinx Ionic Spark",
+      "avg": 4.41,
+      "top": 51.1,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Jinx": [
+          "Cuồng Đao Guinsoo",
+          "Vô Cực Kiếm",
+          "Cung Xanh"
+        ],
+        "Shyvana": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Gwen": [
+          "Găng Bảo Thạch",
+          "Bàn Tay Công Lý",
+          "Quỷ Thư Morello"
+        ],
+        "Miss Fortune": [],
+        "Leona": [],
+        "Tibbers": [],
+        "Annie": [],
+        "Aurora": []
+      }
+    },
+    {
+      "name": "Renekton Tốc Kích",
+      "avg": 4.42,
+      "top": 53.2,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Renekton": [
+          "Bàn Tay Công Lý",
+          "Vô Cực Kiếm",
+          "Móng Vuốt Sterak"
+        ],
+        "Ashe": [
+          "Cuồng Đao Guinsoo",
+          "Cung Xanh",
+          "Bùa Đỏ"
+        ],
+        "K'Sante": [
+          "Thú Tượng Thạch Giáp",
+          "Vương Miện Hoàng Gia",
+          "Giáp Máu Warmog"
+        ],
+        "Jax": [
+          "Ngọn Giáo Shojin",
+          "Huyết Kiếm",
+          "Quyền Năng Khổng Lồ"
+        ],
+        "Galio": [],
+        "Bard": [],
+        "Taric": [],
+        "Zac": []
+      }
+    },
+    {
+      "name": "Kennen Vệ Sĩ",
+      "avg": 4.43,
+      "top": 50.8,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Kennen": [],
+        "Jax": [
+          "Quyền Năng Khổng Lồ",
+          "Ngọn Giáo Shojin",
+          "Huyết Kiếm"
+        ],
+        "Nasus": [
+          "Giáp Tâm Linh",
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog"
+        ],
+        "Lillia": [],
+        "Leona": [],
+        "K'Sante": [],
+        "Vi": []
+      }
+    },
+    {
+      "name": "Vayne Dũng Sĩ",
+      "avg": 4.46,
+      "top": 52.2,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Vayne": [
+          "Cuồng Đao Guinsoo",
+          "Thịnh Nộ Thủy Quái",
+          "Cung Xanh"
+        ],
+        "Graves": [
+          "Móng Vuốt Sterak",
+          "Bàn Tay Công Lý",
+          "Chùy Đoản Côn"
+        ],
+        "Zac": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Pyke": [
+          "Áo Choàng Bóng Tối",
+          "Bàn Tay Công Lý",
+          "Móng Vuốt Sterak"
+        ],
+        "Twisted Fate": [],
+        "Yorick": [],
+        "Olaf": [],
+        "Taric": []
+      }
+    },
+    {
+      "name": "Malzahar Phi Thường",
+      "avg": 4.47,
+      "top": 50.3,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Malzahar": [
+          "Găng Bảo Thạch",
+          "Chùy Đoản Côn",
+          "Mũ Phù Thủy Rabadon"
+        ],
+        "Alune": [
+          "Quỷ Thư Morello",
+          "Ngọn Giáo Shojin",
+          "Trượng Hư Vô"
+        ],
+        "Amumu": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Ekko": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Braum": [],
+        "Lux": [],
+        "Neeko": [],
+        "Leona": []
+      }
+    },
+    {
+      "name": "Vladimir Biên Đạo",
+      "avg": 4.47,
+      "top": 50,
+      "style": "Fast 9",
+      "roll": 9,
+      "team": {
+        "Vladimir": [
+          "Ngọn Giáo Shojin",
+          "Găng Bảo Thạch",
+          "Bùa Xanh"
+        ],
+        "Jhin": [
+          "Vô Cực Kiếm",
+          "Cung Xanh",
+          "Cuồng Đao Guinsoo"
+        ],
+        "Thresh": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Garen": [
+          "Móng Vuốt Sterak",
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog"
+        ],
+        "Nidalee": [],
+        "Nasus": [],
+        "Renata Glasc": [],
+        "Mel": []
+      }
+    },
+    {
+      "name": "Taliyah Pop Bãi Biển Fast 9",
+      "avg": 4.55,
+      "top": 49.5,
+      "style": "Fast 9",
+      "roll": 9,
+      "team": {
+        "Taliyah": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Mũ Phù Thủy Rabadon"
+        ],
+        "Graves": [
+          "Móng Vuốt Sterak",
+          "Bàn Tay Công Lý",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Yuumi": [
+          "Trượng Hư Vô",
+          "Quỷ Thư Morello"
+        ],
+        "Zac": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Pyke": [],
+        "Syndra": [],
+        "Renekton": [],
+        "Illaoi": [],
+        "Taric": []
+      }
+    },
+    {
+      "name": "Yuumi Dũng Sĩ",
+      "avg": 4.6,
+      "top": 48.9,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Yuumi": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Quyền Trượng Thiên Thần"
+        ],
+        "Zac": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Taliyah": [
+          "Trượng Hư Vô",
+          "Ngọn Giáo Shojin",
+          "Quỷ Thư Morello"
+        ],
+        "Yorick": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Vi": [],
+        "Braum": [],
+        "Annie": [],
+        "Taric": [],
+        "Mel": []
+      }
+    },
+    {
+      "name": "Annie Ionic Spark",
+      "avg": 4.61,
+      "top": 48.7,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Annie": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Chùy Đoản Côn"
+        ],
+        "Tibbers": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Gwen": [
+          "Trượng Hư Vô",
+          "Quỷ Thư Morello",
+          "Găng Bảo Thạch"
+        ],
+        "Shyvana": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Aurora": [],
+        "K'Sante": [],
+        "Lux": [],
+        "Elise": []
+      }
+    },
+    {
+      "name": "Vayne Pháp Sư",
+      "avg": 4.62,
+      "top": 46.5,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Vayne": [
+          "Cuồng Đao Guinsoo",
+          "Vô Cực Kiếm",
+          "Cung Xanh"
+        ],
+        "Yorick": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Twisted Fate": [
+          "Cuồng Đao Guinsoo",
+          "Trượng Hư Vô",
+          "Găng Bảo Thạch"
+        ],
+        "Smeech": [
+          "Vô Cực Kiếm",
+          "Móng Vuốt Sterak",
+          "Huyết Kiếm"
+        ],
+        "Mel": [],
+        "Galio": [],
+        "Viego": [],
+        "Swain": [],
+        "Olaf": []
+      }
+    },
+    {
+      "name": "Vladimir Pháp Sư",
+      "avg": 4.63,
+      "top": 45.9,
+      "style": "Fast 9",
+      "roll": 9,
+      "team": {
+        "Vladimir": [
+          "Ngọn Giáo Shojin",
+          "Găng Bảo Thạch",
+          "Bùa Xanh"
+        ],
+        "Thresh": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Smeech": [
+          "Huyết Kiếm",
+          "Móng Vuốt Sterak"
+        ],
+        "Bard": [
+          "Trượng Hư Vô",
+          "Quỷ Thư Morello",
+          "Bùa Đỏ"
+        ],
+        "Vi": [],
+        "Mel": [],
+        "K'Sante": [],
+        "Jax": []
+      }
+    },
+    {
+      "name": "Yasuo/Yone Biên Đạo",
+      "avg": 4.66,
+      "top": 47.9,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Yasuo": [
+          "Vô Cực Kiếm",
+          "Bàn Tay Công Lý",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Yone": [
+          "Quyền Năng Khổng Lồ",
+          "Huyết Kiếm",
+          "Bàn Tay Công Lý"
+        ],
+        "Garen": [
+          "Móng Vuốt Sterak",
+          "Thú Tượng Thạch Giáp",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Leona": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Vai Nguyệt Thần"
+        ],
+        "Viego": [],
+        "K'Sante": [],
+        "Kayn": []
+      }
+    },
+    {
+      "name": "Aurora Pháp Sư",
+      "avg": 4.67,
+      "top": 48.4,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Aurora": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Chùy Đoản Côn"
+        ],
+        "Alistar": [
+          "Lời Thề Hộ Vệ",
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh"
+        ],
+        "Pyke": [
+          "Áo Choàng Bóng Tối",
+          "Huyết Kiếm",
+          "Móng Vuốt Sterak"
+        ],
+        "Locke": [],
+        "Mel": [],
+        "Galio": [],
+        "Bard": [],
+        "Swain": []
+      }
+    },
+    {
+      "name": "Aphelios Heartsteel Fast 9",
+      "avg": 4.69,
+      "top": 46.4,
+      "style": "Fast 9",
+      "roll": 9,
+      "team": {
+        "Aphelios": [
+          "Cuồng Đao Guinsoo",
+          "Vô Cực Kiếm",
+          "Thịnh Nộ Thủy Quái"
+        ],
+        "Garen": [
+          "Móng Vuốt Sterak",
+          "Thú Tượng Thạch Giáp",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Nidalee": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Trượng Hư Vô",
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Rell": [],
+        "Twisted Fate": [],
+        "Leona": [],
+        "Alune": [],
+        "K'Sante": []
+      }
+    },
+    {
+      "name": "Xayah Cổ Phong",
+      "avg": 4.7,
+      "top": 44.8,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Xayah": [
+          "Vô Cực Kiếm",
+          "Ngọn Giáo Shojin",
+          "Cung Xanh"
+        ],
+        "Ngộ Không": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Janna": [
+          "Quỷ Thư Morello",
+          "Ngọn Giáo Shojin",
+          "Trượng Hư Vô"
+        ],
+        "Lee Sin": [
+          "Huyết Kiếm",
+          "Móng Vuốt Sterak",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Dr. Mundo": [],
+        "Miss Fortune": [],
+        "Leona": [],
+        "Alune": [],
+        "K'Sante": []
+      }
+    },
+    {
+      "name": "Senna True Damage",
+      "avg": 4.72,
+      "top": 45.4,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Senna": [
+          "Ngọn Giáo Shojin",
+          "Vô Cực Kiếm",
+          "Bùa Xanh"
+        ],
+        "Amumu": [
+          "Thú Tượng Thạch Giáp",
+          "Vương Miện Hoàng Gia",
+          "Giáp Tâm Linh"
+        ],
+        "Akali (True Damage)": [
+          "Găng Bảo Thạch",
+          "Bàn Tay Công Lý",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Yasuo": [
+          "Móng Vuốt Sterak",
+          "Bàn Tay Công Lý",
+          "Huyết Kiếm"
+        ],
+        "Ekko": [],
+        "Yone": [],
+        "Kennen": [],
+        "Xayah": []
+      }
+    },
+    {
+      "name": "Bard/Lucian Jazz",
+      "avg": 4.87,
+      "top": 42.7,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Bard": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Trượng Hư Vô"
+        ],
+        "Lucian": [
+          "Vô Cực Kiếm",
+          "Ngọn Giáo Shojin",
+          "Cung Xanh"
+        ],
+        "Galio": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Swain": [
+          "Thú Tượng Thạch Giáp",
+          "Áo Choàng Lửa",
+          "Giáp Tâm Linh"
+        ],
+        "Ezreal": [],
+        "Tristana": [],
+        "Ziggs": []
+      }
+    },
+    {
+      "name": "Bard Pháp Sư",
+      "avg": 4.99,
+      "top": 41.8,
+      "style": "Reroll",
+      "roll": 7,
+      "team": {
+        "Bard": [
+          "Găng Bảo Thạch",
+          "Ngọn Giáo Shojin",
+          "Chùy Đoản Côn"
+        ],
+        "Amumu": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Vương Miện Hoàng Gia"
+        ],
+        "Mel": [
+          "Trượng Hư Vô",
+          "Quỷ Thư Morello",
+          "Ngọn Giáo Shojin"
+        ],
+        "Galio": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Swain": [],
+        "K'Sante": [],
+        "Jax": []
+      }
+    },
+    {
+      "name": "Ezreal Diễn Tiếp",
+      "avg": 5.09,
+      "top": 38.6,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Ezreal": [
+          "Vô Cực Kiếm",
+          "Bùa Xanh",
+          "Chùy Đoản Côn"
+        ],
+        "Lucian": [
+          "Ngọn Giáo Shojin",
+          "Cung Xanh",
+          "Bùa Đỏ"
+        ],
+        "Nasus": [
+          "Thú Tượng Thạch Giáp",
+          "Vương Miện Hoàng Gia",
+          "Giáp Máu Warmog"
+        ],
+        "K'Sante": [
+          "Thú Tượng Thạch Giáp",
+          "Vương Miện Hoàng Gia",
+          "Giáp Máu Warmog"
+        ],
+        "Yuumi": [],
+        "Jhin": [],
+        "Galio": [],
+        "Sett": []
+      }
+    },
+    {
+      "name": "Xayah Diễn Tiếp",
+      "avg": 5.1,
+      "top": 38.4,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Xayah": [
+          "Vô Cực Kiếm",
+          "Ngọn Giáo Shojin",
+          "Cung Xanh"
+        ],
+        "Yuumi": [
+          "Quỷ Thư Morello",
+          "Ngọn Giáo Shojin",
+          "Trượng Hư Vô"
+        ],
+        "Ngộ Không": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Rell": [],
+        "Yone": [],
+        "Galio": [],
+        "Lucian": [],
+        "Illaoi": [],
+        "Smeech": []
+      }
+    },
+    {
+      "name": "Taliyah/Vladimir Dũng Sĩ",
+      "avg": 5.31,
+      "top": 35.6,
+      "style": "Fast 9",
+      "roll": 9,
+      "team": {
+        "Taliyah": [
+          "Găng Bảo Thạch",
+          "Mũ Phù Thủy Rabadon",
+          "Chùy Đoản Côn"
+        ],
+        "Vladimir": [
+          "Ngọn Giáo Shojin",
+          "Trượng Hư Vô",
+          "Quỷ Thư Morello"
+        ],
+        "Zac": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Vi": [],
+        "Yorick": [],
+        "Jhin": [],
+        "Braum": [],
+        "Annie": [],
+        "Taric": []
+      }
+    },
+    {
+      "name": "Twisted Fate R&B",
+      "avg": 5.38,
+      "top": 32.8,
+      "style": "Fast 9",
+      "roll": 9,
+      "team": {
+        "Twisted Fate": [
+          "Cuồng Đao Guinsoo",
+          "Găng Bảo Thạch",
+          "Trượng Hư Vô"
+        ],
+        "Rell": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Tâm Linh",
+          "Giáp Máu Warmog"
+        ],
+        "Vladimir": [
+          "Ngọn Giáo Shojin",
+          "Găng Bảo Thạch",
+          "Bùa Xanh"
+        ],
+        "Pyke": [
+          "Áo Choàng Bóng Tối",
+          "Huyết Kiếm",
+          "Vô Cực Kiếm"
+        ],
+        "Dr. Mundo": [],
+        "Leona": [],
+        "Mel": [],
+        "K'Sante": [],
+        "Samira": []
+      }
+    },
+    {
+      "name": "Zeri Tốc Kích",
+      "avg": 5.39,
+      "top": 32.2,
+      "style": "Fast 9",
+      "roll": 9,
+      "team": {
+        "Zeri": [
+          "Ngọn Giáo Shojin",
+          "Vô Cực Kiếm",
+          "Cung Xanh"
+        ],
+        "Dr. Mundo": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Vi": [
+          "Huyết Kiếm",
+          "Móng Vuốt Sterak",
+          "Quyền Năng Khổng Lồ"
+        ],
+        "Leona": [],
+        "Galio": [],
+        "Bard": [],
+        "Jax": [],
+        "Gragas": []
+      }
+    },
+    {
+      "name": "Yasuo True Damage",
+      "avg": 5.51,
+      "top": 29.8,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Yasuo": [
+          "Vô Cực Kiếm",
+          "Huyết Kiếm",
+          "Móng Vuốt Sterak"
+        ],
+        "Yorick": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Vai Nguyệt Thần",
+          "Giáp Tâm Linh"
+        ],
+        "Akali (True Damage)": [
+          "Găng Bảo Thạch",
+          "Bàn Tay Công Lý",
+          "Áo Choàng Bóng Tối"
+        ],
+        "Yone": [],
+        "Pyke": [],
+        "Ekko": [],
+        "Qiyana": [],
+        "Kennen": []
+      }
+    },
+    {
+      "name": "Renata Glasc Hát Chính",
+      "avg": 5.52,
+      "top": 32.5,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Renata Glasc": [
+          "Kiếm Súng Hextech",
+          "Quyền Trượng Thiên Thần",
+          "Quỷ Thư Morello"
+        ],
+        "Renekton": [
+          "Mũ Thích Nghi",
+          "Bàn Tay Công Lý",
+          "Quyền Năng Khổng Lồ"
+        ],
+        "Illaoi": [
+          "Thú Tượng Thạch Giáp",
+          "Lời Thề Hộ Vệ",
+          "Giáp Máu Warmog"
+        ],
+        "Thresh": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Syndra": [],
+        "Taric": [],
+        "Braum": []
+      }
+    },
+    {
+      "name": "Mel Pháp Sư",
+      "avg": 5.58,
+      "top": 27.9,
+      "style": "Fast 8",
+      "roll": 8,
+      "team": {
+        "Mel": [
+          "Găng Bảo Thạch",
+          "Trượng Hư Vô",
+          "Ngọn Giáo Shojin"
+        ],
+        "Swain": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Vladimir": [
+          "Ngọn Giáo Shojin",
+          "Găng Bảo Thạch",
+          "Bùa Xanh"
+        ],
+        "Rell": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Annie": [],
+        "Karthus": [],
+        "Shyvana": [],
+        "Zoe": []
+      }
+    },
+    {
+      "name": "Karthus Pháp Sư",
+      "avg": 5.73,
+      "top": 28.1,
+      "style": "Reroll",
+      "roll": 6,
+      "team": {
+        "Karthus": [
+          "Găng Bảo Thạch",
+          "Mũ Phù Thủy Rabadon",
+          "Quyền Trượng Thiên Thần"
+        ],
+        "Annie": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Mel": [
+          "Trượng Hư Vô",
+          "Ngọn Giáo Shojin",
+          "Găng Bảo Thạch"
+        ],
+        "Yorick": [
+          "Thú Tượng Thạch Giáp",
+          "Giáp Máu Warmog",
+          "Giáp Tâm Linh"
+        ],
+        "Swain": [],
+        "Olaf": [],
+        "Vladimir": [],
+        "Zoe": []
+      }
+    }
+  ],
+  "aliases": {
+    "Elise": "ê lít,ê lỳ",
+    "Gnar": "na,gờ na",
+    "Katarina": "ka ta ri na,ca ta",
+    "Kayn": "kên,kayn xanh",
+    "Kennen": "ken nen,ken nần",
+    "Kobuko": "cô bu cu",
+    "Lillia": "li li a",
+    "Neeko": "ni cô",
+    "Olaf": "ô láp",
+    "Sett": "sét,sét tờ",
+    "Taric": "ta rích",
+    "Varus": "va rút",
+    "Yunara": "du na ra",
+    "Ziggs": "dích,zích",
+    "Zoe": "zô y,du i",
+    "Annie": "an ni",
+    "Ashe": "át,ách,ét",
+    "Camille": "ca min",
+    "Ezreal": "ét re an,ez,ét rêu",
+    "Gragas": "gra gát,ga gát",
+    "Illaoi": "i lao i",
+    "Jax": "giắc,giác,jắc",
+    "Karthus": "ca thút,kar thớt",
+    "Lucian": "lu xi an",
+    "Lulu": "lu lu",
+    "Lux": "lắc,lúc",
+    "Nasus": "na sút,na sớt",
+    "Qiyana": "ki a na,qui an na",
+    "Renata Glasc": "rê na ta,renata",
+    "Renekton": "rê néc tôn,cá sấu",
+    "Samira": "sa mi ra",
+    "Seraphine": "sê ra phin,se ra fin,sera",
+    "Tristana": "trít ta na,tris",
+    "Amumu": "a mu mu",
+    "Bard": "bát,bạt",
+    "Braum": "brôm,bờ rôm",
+    "Briar": "bờ rai ơ,bri a",
+    "Draven": "đờ rây vần,đra ven,đờ ra ven",
+    "Ekko": "éc cô,e cô",
+    "Evelynn": "e vơ lin,e ve lin",
+    "Galio": "ga li ô",
+    "K'Sante": "ca san tê,kê san tê",
+    "Kai'Sa": "kai sa,cai xa",
+    "Malzahar": "man za ha,mal",
+    "Senna": "sen na",
+    "Swain": "suên,soen",
+    "Syndra": "sin dra",
+    "Tibbers": "típ bơ",
+    "Viego": "vi ê gô",
+    "Ahri": "a ri",
+    "Alistar": "a li sta,bò",
+    "Alune": "a lun",
+    "Aurora": "ao rô ra,ô rô ra",
+    "Garen": "ga ren",
+    "Graves": "gờ rây,gray",
+    "Jhin": "gin,jin",
+    "Jinx": "jinx,jin xờ,dinh xờ",
+    "Kayle": "kây lờ,kay,kên lờ",
+    "Leona": "lê ô na",
+    "Locke": "lốc",
+    "Mel": "meo,men",
+    "Shyvana": "si va na,rồng",
+    "Thresh": "thờ rét",
+    "Vayne": "vên,vây",
+    "Ngộ Không": "wu kong,wukong,tôn ngộ không",
+    "Xayah": "xa da,xai a",
+    "Yasuo": "da sua,ya sua,y a su ô",
+    "Yone": "dô nê,y ô nê",
+    "Yorick": "do rích,yo rick",
+    "Yuumi": "du mi,yu mi,mèo",
+    "Zac": "zắc",
+    "Akali (K/DA)": "a ca li ca đê a,a ka li kda,akali,a ca li",
+    "Akali (True Damage)": "a ca li tru đa mít,akali tru,akali,a ca li",
+    "Aphelios": "a phê li ốt",
+    "Dr. Mundo": "mun đô,mundo",
+    "Gwen": "goen,quen",
+    "Janna": "gia na",
+    "Lee Sin": "li sin,thầy tu",
+    "Miss Fortune": "mít pho chun,em ép,mf",
+    "Mordekaiser": "mo đê,mo đê cai xơ,morde",
+    "Nidalee": "ni đa li",
+    "Nunu & Willump": "nu nu,nunu",
+    "Pyke": "pai,paik",
+    "Rell": "reo,ren",
+    "Taliyah": "ta li a",
+    "Teemo": "ti mô",
+    "Twisted Fate": "tê ép,tf,tuyết phết",
+    "Vi": "vai",
+    "Vladimir": "vờ la đi mia,vla,vờ la",
+    "Zeri": "dê ri,zê ri",
+    "Baron Nashor": "ba rôn,baron",
+    "Rakan": "ra can",
+    "Smeech": "sờ mít",
+    "Sona": "sô na",
+    "Kiếm B.F.": "kiếm,kiếm bê ép,bê ép",
+    "Cung Gỗ": "cung",
+    "Gậy Quá Khổ": "gậy,gậy phép",
+    "Nước Mắt Nữ Thần": "nước mắt,nước,mana",
+    "Giáp Lưới": "giáp",
+    "Áo Choàng Bạc": "áo choàng,áo bạc,choàng",
+    "Đai Khổng Lồ": "đai,đai máu",
+    "Găng Đấu Tập": "găng,găng tay",
+    "Xẻng Vàng": "xẻng,siêu xẻng",
+    "Chảo Vàng": "chảo",
+    "Kiếm Tử Thần": "kiếm tử,tử kiếm",
+    "Diệt Khổng Lồ": "diệt,diệt khổng lồ",
+    "Kiếm Súng Hextech": "kiếm súng,kiếm súng héc tếch",
+    "Ngọn Giáo Shojin": "giáo,so jin,shojin,sô gin",
+    "Áo Choàng Bóng Tối": "bóng tối,áo bóng tối",
+    "Huyết Kiếm": "kiếm máu",
+    "Móng Vuốt Sterak": "móng vuốt,ste rắc",
+    "Vô Cực Kiếm": "vô cực",
+    "Bùa Đỏ": "bùa đỏ",
+    "Cuồng Đao Guinsoo": "cuồng đao,guin su,guinsoo",
+    "Trượng Hư Vô": "hư vô",
+    "Quyền Năng Khổng Lồ": "quyền năng",
+    "Thịnh Nộ Thủy Quái": "thủy quái,kraken",
+    "Nanh Nashor": "nanh,na so,nanh na so",
+    "Cung Xanh": "cung xanh",
+    "Mũ Phù Thủy Rabadon": "mũ phù thủy,mũ phép,ra ba đon",
+    "Quyền Trượng Thiên Thần": "trượng thiên thần",
+    "Vương Miện Hoàng Gia": "vương miện hoàng gia",
+    "Nỏ Sét": "nỏ sét",
+    "Quỷ Thư Morello": "quỷ thư,mo re lô",
+    "Găng Bảo Thạch": "găng phép,bảo thạch",
+    "Bùa Xanh": "bùa xanh",
+    "Lời Thề Hộ Vệ": "lời thề",
+    "Mũ Thích Nghi": "thích nghi",
+    "Giáp Tâm Linh": "tâm linh",
+    "Bàn Tay Công Lý": "bàn tay,công lý",
+    "Áo Choàng Gai": "giáp gai",
+    "Thú Tượng Thạch Giáp": "thú tượng,thạch giáp",
+    "Áo Choàng Lửa": "giáp lửa",
+    "Trái Tim Kiên Định": "trái tim,kiên định",
+    "Vuốt Rồng": "vuốt rồng",
+    "Giáp Vai Nguyệt Thần": "giáp vai,nguyệt thần",
+    "Áo Choàng Thủy Ngân": "thủy ngân",
+    "Giáp Máu Warmog": "giáp máu,quác móc",
+    "Chùy Đoản Côn": "chùy,chùy đoản",
+    "Găng Đạo Tặc": "găng đạo tặc,găng trộm",
+    "Ấn Pentakill": "ấn pen ta kill",
+    "Ấn Cổ Điển": "ấn cổ điển",
+    "Ấn K/DA": "ấn ca đê a",
+    "Ấn Pop Bãi Biển": "ấn beach pop",
+    "Ấn Heartsteel": "ấn hắt tiu",
+    "Ấn Ionic Spark": "ấn ai ô ních",
+    "Ấn Illbeats": "ấn in bít",
+    "Ấn Rock": "ấn rốc",
+    "Ấn Nhạc Sĩ Tạo Hit": "ấn hit maker",
+    "Ấn Tốc Kích": "ấn tốc kích",
+    "Ấn Pháp Sư": "ấn pháp sư",
+    "Ấn Phi Thường": "ấn phi thường",
+    "Ấn Vệ Sĩ": "ấn vệ sĩ",
+    "Ấn Đồ Tể": "ấn đồ tể",
+    "Ấn Hát Chính": "ấn hát chính",
+    "Ấn Ngoại Đạo": "ấn ngoại đạo",
+    "Vương Miện Chiến Thuật Gia": "vương miện,hai xẻng",
+    "Áo Choàng Chiến Thuật Gia": "áo choàng chiến thuật",
+    "Khiên Chiến Thuật Gia": "khiên,hai chảo"
+  },
+  "sources": {
+    "Riot Việt Nam · Bản 19.2 và cân bằng 18/12": "https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-19-2/",
+    "Riot Việt Nam · Toàn cảnh mùa 19": "https://teamfighttactics.leagueoflegends.com/vi-vn/news/media/tft-set-19-prismatic-tour-overview/",
+    "MetaTFT.lol · Tướng và giá": "https://metatft.lol/tuong/",
+    "MetaTFT.lol · Tộc/hệ": "https://metatft.lol/toc-he/",
+    "MetaTFT.lol · Trang bị": "https://metatft.lol/trang-bi/",
+    "PivotTFT · Công thức và Ấn": "https://www.pivottft.com/set-19/items/",
+    "MetaTFT.lol · Đội hình, hạng TB và top 4": "https://metatft.lol/",
+    "MetaTFT.lol · Trang bị Pentakill": "https://metatft.lol/doi-hinh/mordekaiser-mel-pentakill/"
+  },
+  "set": 19,
+  "title": "Nhạc Hội Muôn Màu",
+  "patch": "19.2",
+  "date": "01/01/2027",
+  "test": [
+    "Jax",
+    "Kayle",
+    "Ashe",
+    "Kennen",
+    "Qiyana",
+    "Draven",
+    "Yorick",
+    "Ahri",
+    "Mordekaiser",
+    "Jinx",
+    "Ziggs",
+    "Kai'Sa",
+    "Kiếm B.F.",
+    "Cung Gỗ",
+    "Gậy Quá Khổ",
+    "Nước Mắt Nữ Thần",
+    "Cuồng Đao Guinsoo",
+    "Vô Cực Kiếm",
+    "Thú Tượng Thạch Giáp",
+    "Huyết Kiếm"
+  ]
+}
+</script>
+<!-- HẾT DỮ LIỆU -->
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('tft-data').textContent),{units:U,items:I,parts:P,traits:T,comps:C}=D,
+heroes=Object.keys(U),gear=Object.keys(I),names=[...heroes,...P,...gear],short=['Kiếm','Cung','Gậy','Nước mắt','Giáp','Áo choàng','Đai','Găng','Xẻng','Chảo'],
+$=id=>document.getElementById(id),dlg=$('dlg'),main=$('main'),key='nhipdau.'+D.set+'.'+D.patch,
+esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"),
+paths={board:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',book:'M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1v14',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6',log:'M4 6v5h5M4 10a9 9 0 1 1 1 7M12 7v5l4 2',reset:'M4 10a8 8 0 1 1 1 6M4 4v6h6',heart:'M12 21 3.8 13C-2 6.3 6 0 12 6.5 18 0 26 6.3 20.2 13Z',plus:'M5 12h14M12 5v14',close:'M6 6l12 12M18 6 6 18',check:'M4 12l5 5L20 6',team:'M8.5 12a4 4 0 1 1 0-8 4 4 0 1 1 0 8ZM2 21v-2q0-4 6.5-4t6.5 4v2M16 4q6 3 0 8M18 15q4 1 4 5',sword:'M4 20 9 15M5 12l7 7M8 13 18 3l3-1-1 5-9 9M3 18l3 3',cross:'M3 3l4 1 12 13-2 2L4 7ZM14 16l6-6M16 18l4 3M3 21l7-7M4 11l7 7M14 7l3-3 4-1-1 4-3 3',crown:'M3 6l5 5 4-8 4 8 5-5-2 11H5ZM6 21h12',spark:'M10 4q1 9 8 9-7 0-8 9-1-9-8-9 7 0 8-9ZM19 2v6M16 5h6',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v6M12 7v.5',edit:'M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1ZM14 6l4 4',down:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',cup:'M7 3h10v7a5 5 0 1 1-10 0ZM7 5H3q0 7 4 7M17 5h4q0 7-4 7M12 15v6M8 21h8',stop:'M6 6h12v12H6Z',bag:'M5 7h14l2 14H3ZM9 9V6a3 3 0 1 1 6 0v3',minus:'M5 12h14'},
+ic=n=>`<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="${['heart','stop'].includes(n)?'currentColor':'none'}" aria-hidden="true"><path d="${paths[n]}"/></svg>`,
+btn=(a,t,v='',cl='btn outline')=>`<button class="${cl}" data-a="${a}" data-v="${esc(v)}">${t}</button>`,
+tag=(s,c='')=>`<span class="tag ${c}">${s}</span>`,
+num=(v,k=1)=>v.toFixed(k).replace('.',','), avatar=n=>`<span class="avatar" aria-hidden="true" style="--c:${['','#536974','#16805a','#206ca3','#8448ac','#a46910','','#b34f30'][U[n][0]]}">${n.startsWith('Akali')?n.includes('K/')?'AK':'AT':n.replace(/[^A-Za-zÀ-ỹ]/g,'').slice(0,2).toUpperCase()}</span>`,
+blank=()=>({hp:100,own:[],bag:{},bans:[],heard:'',ranked:false});
+let S=blank(),logs=[],aliases={},saved=true,tab=0,mode='',filter='',cost=0,trait='',part=-1,lookup=0,openCards=new Set(),ranked=[],recording=null,rounds=[],noticeTimer,candidates=[],lastVoice='',testMsg='',aliasFor='',previous='',lastTest=null;
+try{let o=JSON.parse(localStorage.getItem(key)||'{}');S={...S,...o.S};logs=o.logs||[];aliases=o.aliases||{};lastTest=o.lastTest??null}catch{saved=false}
+function save(){try{localStorage.setItem(key,JSON.stringify({S,logs,aliases,lastTest}))}catch{if(saved)notify('Không thể lưu trên trình duyệt này.');saved=false}}
+function notify(t){clearTimeout(noticeTimer);$('toast').textContent=t;noticeTimer=setTimeout(()=>$('toast').textContent='',2600)}
+const palette=['#1d4772','#145747','#6128a3','#154787','#344259','#243e60','#903146','#743426','#8a5625','#75411d'],
+draw=[
+'<path fill="#d8faff" d="M14 27 32 6 42 4 39 14 20 32Z"/><path fill="#7bb3e4" d="M15 31 39 8 39 14 20 33Z"/><path stroke="#ffb64d" stroke-width="5" d="M7 40 17 30M10 24 24 36"/><path stroke="#fff9be" stroke-width="2" d="M9 23 25 36"/>',
+'<path fill="none" stroke="#d0ffed" stroke-width="1.4" d="M6 9 10 37 40 40M8 39 37 10"/><path fill="none" stroke="#ffcd69" stroke-width="4" d="M4 7Q37 11 41 42"/><path fill="#fcffca" d="M40 5 35 18 32 12 27 10Z"/><path fill="#6dfbbd" d="M23 15 32 14 31 25 24 23Z"/>',
+'<path stroke="#ffcf71" stroke-width="5" d="M10 42 28 19"/><path fill="#df9fff" stroke="#ffe3ff" stroke-width="2" d="M21 10 39 4 40 22 28 25Z"/><path fill="#9d4afc" d="M22 11 33 15 40 4 29 25Z"/><path fill="#fff8b7" d="M14 14 30 24 42 26 27 31 19 26Z"/>',
+'<path fill="#4ecbff" stroke="#c6f5ff" stroke-width="2" d="M25 4Q21 14 13 23C0 44 40 49 38 28Q37 20 25 4Z"/><path fill="#1579e6" d="M27 14 20 29 24 39Q44 37 27 14"/><path fill="#edffff" d="M22 19Q10 28 17 34Z"/>',
+'<path fill="#9bb3ce" stroke="#eaffff" stroke-width="2" d="M16 6 6 12 11 24 10 36 24 43 38 36 37 24 42 12 32 6Q24 17 16 6Z"/><path fill="#435b78" d="M10 12 22 18 24 40 13 33 15 24ZM38 12 27 18 24 40 36 33 33 24Z"/><path fill="#ffe596" d="M13 22 24 26 35 22 24 32Z"/>',
+'<path fill="#cedfff" stroke="#f8f9ff" d="M6 40Q14 32 11 17L19 6 31 7 39 18 43 41 27 35 17 41Z"/><path fill="#6487c0" d="M18 15 23 8 32 16 26 18 17 37 18 20 12 34ZM27 21 33 20 40 38 27 32Z"/><path fill="#ffd78b" d="m24 18 5 5-5 5-4-5Z"/>',
+'<g transform="rotate(-27 24 24)"><path fill="#d34c56" stroke="#ffaf80" stroke-width="2" d="M4 14H44V34H4Z"/><path fill="#762339" d="M5 18H43V30H5Z"/><path fill="#ffd470" stroke="#fff3bb" d="M13 11H35V37H13Z"/><path fill="#a02838" d="M18 16H30V32H18Z"/><path fill="#ff8378" d="m24 18 5 6-5 6-5-6Z"/></g>',
+'<path fill="#e48340" stroke="#ffe2a3" stroke-width="2" d="M8 28 6 17 11 14 16 21 16 8 21 5 22 18 25 5 30 6 29 19 34 8 38 11 34 23 40 17 43 21 34 33 30 41 14 39Z"/><path fill="#93412a" d="M12 24 21 27 35 21 31 32 16 35Z"/><path fill="#ffe494" d="M11 32 33 29 32 41 13 43Z"/>',
+'<path stroke="#e49521" stroke-width="6" d="M9 41 30 20"/><path stroke="#fff1a6" stroke-width="3" d="M8 40 30 18"/><path fill="#ffcf4f" stroke="#fff4b3" stroke-width="2" d="M15 17 32 5 42 15 31 31 22 29Z"/><path stroke="#af6620" stroke-width="2.5" d="m23 18 9-8m-6 12 9-9m-5 12 8-9"/>',
+'<path stroke="#ffce56" stroke-width="6" d="M6 41 24 24"/><circle cx="29" cy="19" r="15" fill="#ffbe36" stroke="#fff19d" stroke-width="2"/><circle cx="29" cy="19" r="11" fill="#c57317"/><path fill="#ffdd70" d="M20 21Q27 8 37 15 28 16 25 27Z"/>'];
+function gem(n){let k=P.indexOf(n),p=k>=0?[k]:I[n];return `<svg class="gem" viewBox="0 0 48 48" aria-hidden="true" style="background:linear-gradient(145deg,${palette[p[0]]},${k>=0?'#111f35':palette[p[1]]})"><path fill="#ffffff16" d="M0 0H48L0 37Z"/><rect x="1" y="1" width="46" height="46" rx="10" stroke="#ffd99175" fill="none"/>${k>=0?draw[k]:p.map((v,i)=>`<g transform="translate(${i*16} ${i*15}) scale(.66)">${draw[v]}</g>`).join('')}<path fill="#fff8be" d="m9 4 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/></svg>`}
+function banner(){return `<section class="hero"><svg viewBox="0 0 700 160" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs><linearGradient id="fog"><stop stop-color="#0c454a" stop-opacity="0"/><stop offset="1" stop-color="#20b7aa"/></linearGradient><linearGradient id="gold" x2="0.3" y2="1"><stop stop-color="#fffad4"/><stop offset=".4" stop-color="#ffdb84"/><stop offset=".7" stop-color="#bb7535"/><stop offset="1" stop-color="#fff0a2"/></linearGradient><radialGradient id="disc"><stop stop-color="#0b252e"/><stop offset=".51" stop-color="#13474f"/><stop offset=".7" stop-color="#22686d"/><stop offset="1" stop-color="#071d2b"/></radialGradient><path id="star" d="M0-8 1.6-2 7 0 1.6 2 0 8-1.6 2-7 0-1.6-2Z" fill="#fff2af"/></defs>
+<path fill="url(#fog)" d="M0 0H700V160H0Z"/>
+${Array.from({length:62},(_,i)=>`<path stroke="#89f5d2" opacity=".18" stroke-width="4" d="M${310+i*7} 139v-${10+Math.abs(65*Math.cos(i*.16)*Math.sin(i*.72))}"/>`).join('')}
+${Array.from({length:9},(_,i)=>`<path fill="none" stroke="${i%3?'#9affdc':'#ffe390'}" opacity=".42" d="M0 ${110+i*5} C260 ${220-i*9} 310 ${6+i*6} 486 ${71+i*5} S650 ${140-i*18} 760 ${20+i*5}"/>`).join('')}
+<g transform="translate(548 82) rotate(-17)"><circle r="98" fill="none" stroke="#adffdf" opacity=".45"/><circle r="88" fill="#062d38" stroke="url(#gold)" stroke-width="5"/><circle r="81" fill="url(#disc)"/>
+${Array.from({length:11},(_,i)=>`<circle r="${39+i*4}" fill="none" stroke="#b5ffe9" opacity=".22"/>`).join('')}
+<path fill="#7fffe1" opacity=".25" d="M0 0-80-13A81 81 0 0 1-48-65ZM0 0 80 13A81 81 0 0 1 48 65Z"/><circle r="37" stroke="url(#gold)" stroke-width="3" fill="#10897e"/><circle r="29" stroke="#82f7df" fill="#07444c"/>
+<path fill="url(#gold)" stroke="#fff1b9" d="M-12 9V-18L19-25V6C19 20 0 20 3 10Q5 5 13 5V-14L-6-10V14C-7 25-25 25-22 15Q-21 10-12 9Z"/>
+<path d="M-71 21C-95-101 95-101 71 21" fill="none" stroke="#07222c" stroke-width="13"/><path d="M-71 21C-95-101 95-101 71 21" fill="none" stroke="url(#gold)" stroke-width="7"/>
+${[1,-1].map(i=>`<g transform="scale(${i} 1) rotate(14)"><rect x="69" y="-10" width="22" height="46" rx="10" fill="url(#gold)"/><rect x="54" y="-14" width="19" height="55" rx="8" fill="#102939" stroke="#e3b960" stroke-width="3"/><path fill="#82ffe0" d="M60-5H65V32H60Z"/></g>`).join('')}</g>
+${[[396,47],[445,109],[375,133],[647,42],[660,119],[502,18],[295,80],[428,20],[598,133],[353,38]].map(([x,y])=>`<use href="#star" x="${x}" y="${y}"/>`).join('')}</svg>
+<span class="tag">MÙA ${D.set} &nbsp; · &nbsp; BẢN ${D.patch}</span><h1>${D.title}</h1>${btn('info','Dữ liệu '+D.date+ic('info'),'','row')}</section>`}
+
+// Chọn nhóm công thức có tổng trọng số cao nhất với số mảnh hữu hạn.
+function plan(c){
+ let bag={...S.bag},slots=Object.entries(c.team).flatMap(([who,list],i)=>list.map(n=>({who,n,w:[1,.85,.78,.7][i]||.65,p:I[n],status:0})));
+ for(let s of slots)if(bag[s.n]>0){s.status=3;bag[s.n]--}
+ let stock=P.map(n=>bag[n]||0),need=slots.filter(s=>!s.status),memo=new Map();
+ function walk(i){
+  if(i===need.length)return [0,[]];
+  let key=i+'|'+stock.join(',');if(memo.has(key))return memo.get(key);
+  let best=walk(i+1),s=need[i],[a,b]=s.p;
+  if(stock[a]&&stock[b]>(a===b?1:0)){
+   stock[a]--;stock[b]--;let [w,set]=walk(i+1);stock[a]++;stock[b]++;
+   if(w+s.w>best[0])best=[w+s.w,[s,...set]]
+  }
+  memo.set(key,best);return best
+ }
+ for(let s of walk(0)[1]){s.status=2;s.p.forEach(i=>stock[i]--)}
+ for(let s of need)if(!s.status){let j=s.p.findIndex(k=>stock[k]>0);if(j>=0){stock[s.p[j]]--;s.status=1;s.missing=short[s.p[1-j]]}}
+ return slots
+}
+const maxTop=Math.max(...C.map(c=>c.top)),minTop=Math.min(...C.map(c=>c.top)),minAvg=Math.min(...C.map(c=>c.avg)),maxAvg=Math.max(...C.map(c=>c.avg));
+function rate(c,id){
+ let slots=plan(c),team=Object.keys(c.team),have=team.filter(n=>S.own.includes(n)),find=team.filter(n=>!S.own.includes(n));
+ if(S.hp<=35)find.sort((a,b)=>U[a][0]-U[b][0]);
+ let value=slots.reduce((v,s)=>v+s.w*(s.status>=2?1:s.status===1?.3:0),0),
+ items=Math.round(40*Math.min(1,value/3)),units=Math.round(30*(have.length+2*Number(have.includes(team[0]))+Number(have.includes(team[1])))/(team.length+3)),
+ power=Math.round(15*((maxAvg-c.avg)/(maxAvg-minAvg||1)+(c.top-minTop)/(maxTop-minTop||1))),penalty=S.bans.includes(id)?15:0,
+ score=Math.max(0,items+units+power-penalty);
+ return {c,id,slots,team,have,find,items,units,power,penalty,score}
+}
+function rank(){return C.map(rate).sort((a,b)=>b.score-a.score||a.c.avg-b.c.avg||b.c.top-a.c.top)}
+function itemLine(s){
+ let text=['Mục tiêu','Thiếu '+s.missing,'Ghép ngay','Đã có'][s.status];
+ return btn('recipe',gem(s.n)+`<span class="grow">${s.n}<small>${s.who} · ${s.p.map(i=>short[i]).join(' + ')}</small></span>`+tag(text,s.status>=2?'good':''),s.n,'gearline')
+}
+function roster(arr){return `<div class="roster">${arr.map(n=>btn('unit',avatar(n)+esc(n)+(S.own.includes(n)?' ✓':U[n][2]?' ◇':''),n,'unit '+(S.own.includes(n)?'on':''))).join('')||'<span class="muted">Đã đủ tướng trong danh sách.</span>'}</div>`}
+function renderCard(r,k){
+ let {c,id,slots,team,have,find,items,units,power,penalty,score}=r,opened=k===0||openCards.has(id),
+ craft=slots.filter(s=>s.status===2).length,ready=slots.filter(s=>s.status===3).length,partial=slots.filter(s=>s.status===1).length;
+ let why=!S.own.length&&!Object.keys(S.bag).length?'Theo meta · Chưa nhập đồ và tướng':(craft?'Ghép được '+craft+' món':ready?'Có '+ready+' món phù hợp':partial?'Có mảnh cho '+partial+' món':'Chưa khớp đồ')+' · Có '+have.length+'/'+team.length+' tướng';
+ let targets=[...slots].sort((a,b)=>[3,1,0,2][a.status]-[3,1,0,2][b.status]).slice(0,3);
+ let top=`<div class="grow"><div class="row wrap">${!k?tag(ic('crown')+'Best','besttag'):tag('#'+(k+1))}<span class="small">${c.style} · Roll cấp ${c.roll}</span>${penalty?tag('−15','orange'):''}</div><h3>${esc(c.name)}</h3><div class="meta"><span>Hạng TB <b>${num(c.avg,2)}</b></span><span>Top 4 <b>${num(c.top)}%</b></span></div></div><div class="score" style="--value:${score}%"><span>${score}<small>/100</small></span></div>${k?ic(opened?'up':'down'):''}`;
+ return `<article class="card ${k===0?'best':''}">${k?btn('expand',top,id,'top'):'<div class="top">'+top+'</div>'}<div class="explain">${ic('spark')}${why}${penalty?' · Bị tranh':''}</div>
+ ${opened?`<div class="detail stack"><div><div class="sub" style="margin-bottom:5px">Đồ ưu tiên</div>${targets.map(itemLine).join('')}</div>
+ <div class="stack" style="gap:8px"><div class="row between"><div class="sub">Tướng cần tìm · ${find.length}</div>${find.some(n=>U[n][2])?'<small>◇ Cần mở khóa</small>':''}</div>${roster(find)}</div>
+ <div class="note ${S.hp<=35?'warn':''}">${S.hp<=35?'Còn '+S.hp+' máu · Ưu tiên nâng 2 sao và ghép đồ ngay. Đã xếp tướng rẻ trước.':S.hp<=65?'Còn '+S.hp+' máu · Giữ bàn ổn định trước khi tích vàng.':c.style==='Reroll'?'Giữ các bản sao để nâng 3 sao khi roll ở cấp '+c.roll+'.':'Giữ vàng lên cấp '+c.style.slice(-1)+', tìm chủ lực ở cấp '+c.roll+'.'}</div>
+ <div class="row between wrap"><span class="small">Đồ ${items}/40 · Tướng ${units}/30 · Meta ${power}/30${penalty?' · Tranh −15':''}</span>${btn('board','Xem cả đội',id,'txt')}</div></div>`:''}</article>`
+}
+function results(){
+ ranked=rank();$('cards').innerHTML=ranked.slice(0,3).map(renderCard).join('');
+}
+function tabs(){
+ $('nav').innerHTML=['Bàn đấu','Tra cứu','Thử mic','Nhật ký'].map((n,i)=>btn('tab',ic(['board','book','mic','log'][i])+n,i,i===tab?'active':'')).join('');
+ $('new').innerHTML=ic('reset')+'Ván mới'
+}
+function chip(n,type){return btn(type,(U[n]?avatar(n):gem(n))+esc(U[n]?n:(short[P.indexOf(n)]||n)+(S.bag[n]>1?' ×'+S.bag[n]:''))+ic('close'),n,'chip')}
+function line(a,icon,n,help,arr){
+ return `<div>${btn(a,`<span class="blockicon ${a==='bans'?'orange':''}">${ic(icon)}</span><span class="grow"><strong>${n}</strong> ${arr.length?'<span class="count">'+arr.length+'</span>':''}<small>${help}</small></span><span class="add">${ic('plus')}</span>`,'','pickline')}<div class="chips">${arr.map(v=>a==='bans'?btn('unban',esc(C[v].name)+ic('close'),v,'chip orange'):chip(v,'own')).join('')}</div></div>`
+}
+function refresh(){
+ $('inv').innerHTML=P.map((n,i)=>`<button title="${n}" aria-label="${n}, đang có ${S.bag[n]||0}" class="tile ${S.bag[n]?'on':''}" data-a="add" data-v="${n}">${gem(n)}${short[i]}${S.bag[n]?'<em>'+S.bag[n]+'</em>':''}</button>`).join('');
+ let bag=Object.keys(S.bag);$('bag').innerHTML=bag.map(n=>chip(n,'remove')).join('');
+ $('nitems').textContent=Object.values(S.bag).reduce((a,b)=>a+b,0);
+ $('picks').innerHTML=line('units','team','Tướng đang có','Chọn tướng trên bàn và hàng chờ',S.own)+'<div class="rule"></div>'+line('bans','cross','Đội hình bị tranh','Mỗi đội được đánh dấu bị trừ 15 điểm',S.bans);
+ $('heard').textContent=S.heard?'Mic nghe được “'+S.heard+'”':'';
+ $('rankBtn').innerHTML=btn('log',ic('cup')+(S.ranked?'Đã lưu hạng · Xem nhật ký':'Ghi hạng sau ván'),'','btn full outline');results()
+}
+function home(){
+ main.innerHTML=banner()+`<div class="layout"><div class="left"><section class="panel">
+ <div class="hp"><h3><span class="heart">${ic('heart')}</span>Máu</h3><input id="hp" aria-label="Thanh máu" type="range" min="1" max="100" value="${S.hp}"><input aria-label="Số máu" type="number" inputmode="numeric" id="health" min="1" max="100" value="${S.hp}"></div><div class="rule"></div>
+ <div class="row between"><h3>${ic('bag')}Đồ đang có <span id="nitems" class="count"></span></h3>${btn('items','Đồ hoàn chỉnh','','txt')}</div>
+ <div class="inventory" id="inv"></div><div class="muted">Chạm để thêm · Chạm món đã chọn để bớt 1</div><div id="bag" class="chips"></div>
+ <div class="rule"></div><div id="picks"></div><div class="rule"></div><div id="heard" class="muted"></div>
+ <div class="actions desktop">${btn('voice',ic('mic')+'Nhập giọng nói','','btn mint')}${btn('show',ic('spark')+'Xem 3 đội hình','','btn primary')}</div><div id="rankBtn" style="margin-top:10px"></div>
+ </section><div class="foot">Điểm phù hợp, không phải % thắng. ${btn('info','Cách tính','','txt')}</div></div>
+ <section class="results" id="results"><div class="row between recHead"><h2 class="title">${ic('spark')}Gợi ý đội hình</h2>${btn('info','Điểm phù hợp '+ic('info'),'','row txt')}</div><div id="cards" class="stack"></div><div class="foot">MetaTFT.lol · Bạch Kim trở lên · ${D.date}<br>Thống kê tổng hợp, không tách riêng Việt Nam.</div></section></div>`;
+ $('dock').innerHTML=`<div class="dock">${btn('voice',ic('mic')+'Mic','','btn mint')}${btn('show',ic('spark')+'Xem 3 đội hình','','btn primary grow')}</div>`;refresh();dockState()
+}
+function dockState(){if(tab||!$('results'))return;let b=$('dock').querySelector('[data-a="show"],[data-a="back"]');if(!b)return;let back=$('results').getBoundingClientRect().top<innerHeight*.46;if(back===(b.dataset.a==='back'))return;b.dataset.a=back?'back':'show';b.innerHTML=back?ic('edit')+'Sửa bàn đấu':ic('spark')+'Xem 3 đội hình'}
+window.addEventListener('scroll',dockState,{passive:true});window.addEventListener('resize',dockState)
+function render(){tabs();$('dock').innerHTML='';[home,reference,testPage,journal][tab]();if(!saved)main.insertAdjacentHTML('afterbegin','<p class="note warn">Trình duyệt đang chặn lưu. Dữ liệu chỉ giữ trong phiên này.</p>')}
+function change(){save();if(tab===0)refresh()}
+function add(n,num=1){S.bag[n]=Math.min(20,(S.bag[n]||0)+num);if(S.bag[n]<1)delete S.bag[n];change()}
+function flip(a,x){let idx=a.indexOf(x);if(idx===-1)a.push(x);else a.splice(idx,1)}
+function go(i){closeDlg();tab=i;filter='';trait='';cost=0;part=-1;render();window.scrollTo(0,0)}
+function stop(){if(recording){let rec=recording;recording=null;rec.abort();if(tab===2){testMsg='Đã dừng nghe.';testPage()}}}
+function closeDlg(){stop();mode='';if(dlg.open)dlg.close()}
+dlg.addEventListener('cancel',()=>{mode='';stop()});
+function modal(title,body,foot='',header='',scroll=false){
+ dlg.innerHTML=`<div class="dlghead"><div class="row between"><h2>${title}</h2>${btn('close',ic('close')+'<span hidden>Đóng</span>','','icon')}</div>${header}</div><div class="dlgbody ${scroll?'scroll':''}">${body}</div>${foot?'<div class="dlgfoot">'+foot+'</div>':''}`;
+ dlg.querySelector('.icon').setAttribute('aria-label','Đóng');if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,''),
+nick=n=>aliases[n]??D.aliases[n]??'',match=(n,other='')=>[n,nick(n),other].some(s=>norm(s).includes(norm(filter))),
+none='<p class="note">Không có kết quả. Thử bỏ bộ lọc hoặc nhập tên khác.</p>',
+search=(hint='Tìm tên…')=>`<input type="search" id="search" aria-label="${hint}" placeholder="${hint}" value="${esc(filter)}" autocomplete="off">`,
+options=(arr,sel)=>arr.map(n=>`<option ${n===sel?'selected':''} value="${esc(n)}">${esc(n)}</option>`).join(''),
+filters=()=>`<div class="row"><div class="filter grow">${[0,1,2,3,4,5,7].map(n=>btn('cost',n?n+'<span style="color:#c89024"> ●</span>':'Tất cả',n,n===cost?'sel':'')).join('')}</div></div><select id="trait" aria-label="Lọc theo tộc hệ"><option value="">Tất cả tộc/hệ</option>${options(Object.keys(T).sort((a,b)=>a.localeCompare(b,'vi')),trait)}</select>`,
+tabBar=(items,cur,a)=>`<div class="tabs">${items.map((n,i)=>btn(a,n,i,cur===i?'sel':'')).join('')}</div>`;
+function picker(m){
+ mode=m;filter='';trait='';cost=0;part=-1;
+ modal(({units:'Tướng đang có',items:'Đồ hoàn chỉnh',bans:'Đội hình bị tranh',aliases:'Sửa biệt danh'})[m],'<div id="list"></div>',btn('close','Xong','','btn primary full').replace('class=', 'id="done" class='),`<div class="stack" style="gap:8px">${search(m==='units'?'Tìm tướng hoặc tộc/hệ…':m==='bans'?'Tìm đội hình hoặc tướng…':'Tìm tên hoặc biệt danh…')}${m==='units'?filters():''}</div>`,true);fill()
+}
+function pickUnits(edit){
+ let arr=heroes.filter(n=>(!cost||U[n][0]===cost)&&(!trait||U[n][1].includes(trait))&&match(n,U[n][1].join(' ')));
+ return arr.length?`<div class="pickgrid">${arr.map(n=>btn(edit?'own':'unit',avatar(n)+esc(n)+`<small>${U[n][0]} vàng ${U[n][2]?'◇':''}</small>${S.own.includes(n)?'<em>✓</em>':''}`,n,'pick '+(S.own.includes(n)?'on':''))).join('')}</div>`:none
+}
+function gearList(edit){
+ let list=gear.filter(n=>(part<0||I[n].includes(part))&&match(n,I[n].map(i=>P[i]).join(' ')));
+ return list.map(n=>btn(edit?'add':'recipe',gem(n)+`<span class="grow">${n}<small>${I[n].map(i=>P[i]).join(' + ')}</small></span>${S.bag[n]?tag('×'+S.bag[n]):''}${edit?ic('plus'):''}`,n,'listbtn '+(edit&&S.bag[n]?'on':''))).join('')||none
+}
+function boardList(edit){
+ return C.map((c,i)=>match(c.name,Object.keys(c.team).join(' '))?btn(edit?'ban':'board',avatar(Object.keys(c.team)[0])+`<span class="grow">${esc(c.name)}<small>Hạng TB ${num(c.avg,2)} · Top 4 ${num(c.top)}%</small></span>${edit?ic(S.bans.includes(i)?'check':'plus'):tag(c.style)}`,i,'listbtn '+(edit&&S.bans.includes(i)?'on':'')):'').join('')||none
+}
+function fill(){
+ if(!dlg.open)return refList();
+ if(!$('list'))return;
+ $('list').innerHTML=mode==='units'?pickUnits(true):mode==='items'?gearList(true):mode==='bans'?boardList(true):names.filter(n=>match(n)).map(n=>btn('alias',(U[n]?avatar(n):gem(n))+`<span class="grow">${esc(n)}<small>${esc(nick(n))||'Chỉ tên gốc'}</small></span>${ic('edit')}`,n,'listbtn')).join('')||none;
+ $('done').textContent='Xong'+(mode==='aliases'?'':' · '+(mode==='units'?S.own.length+' tướng':mode==='items'?gear.reduce((a,n)=>a+(S.bag[n]||0),0)+' món':S.bans.length+' đội'))
+}
+function reference(){
+ main.innerHTML=`<section class="secondary panel stack"><div class="row between"><h2>Tra cứu</h2>${btn('info',ic('info')+'Nguồn','','txt row')}</div>${tabBar(['Tướng','Tộc/hệ','Ghép đồ','Đội hình'],lookup,'lookup')}${search(['Tìm tướng hoặc tộc/hệ…','Tìm tộc/hệ hoặc tướng…','Tìm món hoặc mảnh đồ…','Tìm đội hình hoặc tướng…'][lookup])}${lookup===0?filters()+'<small>Lọc theo giá vàng · ◇ Cần mở khóa</small>':lookup===2?`<select id="part" aria-label="Chọn mảnh đồ"><option value="-1">Tất cả mảnh đồ</option>${P.map((n,i)=>`<option value="${i}" ${part===i?'selected':''}>${n}</option>`).join('')}</select>`:lookup===3?'<p class="muted">Bạch Kim trở lên · Nhiều khu vực · '+D.date+'</p>':''}<div id="refs"></div></section>`;refList()
+}
+function refList(){if(!$('refs'))return;$('refs').innerHTML=lookup===0?pickUnits(false):lookup===2?gearList(false):lookup===3?boardList(false):Object.entries(T).map(([t,v])=>{
+ let arr=heroes.filter(n=>U[n][1].includes(t));return match(t,arr.join(' '))?`<section class="stack" style="gap:9px;margin-bottom:19px"><h3>${esc(t)} ${tag(v.join(' / '))}</h3>${t==='K/DA'?'<small>Tính tổng số sao. Mốc đặc biệt cần nhiệm vụ.</small>':''}${roster(arr)}</section>`:''}).join('')||none}
+function seeUnit(n){mode='unit';let [g,ts,locked]=U[n];modal(esc(n),`<div class="stack"><div class="row">${avatar(n)}${tag(g+' vàng')}${locked?tag('◇ Cần mở khóa','orange'):''}</div>${ts.map(t=>`<div><b>${esc(t)}</b> · ${T[t].join(' / ')}${t==='K/DA'?' sao':''}</div>`).join('')}<p class="muted">Biệt danh · ${esc(nick(n))||'Chưa có'}</p>${btn('alias',ic('edit')+'Sửa biệt danh',n)}<h3>Có trong đội hình</h3>${C.map((c,i)=>c.team[n]?btn('board',esc(c.name),i,'listbtn'):'').join('')||'<p class="muted">Chưa có trong 40 đội đã lọc.</p>'}</div>`,btn('toggleUnit',S.own.includes(n)?'Bỏ khỏi bàn':'Thêm vào bàn',n,'btn primary full'))}
+function recipe(n){mode='recipe';let [a,b]=I[n],ok=S.bag[P[a]]&&S.bag[P[b]]>(a===b?1:0);
+ modal(n,`<div class="stack"><div class="row">${gem(n)}<b>${ok?'Đủ mảnh để ghép':'Chưa đủ mảnh'}</b></div>${[a,b].map(i=>`<div class="row">${gem(P[i])}${P[i]}</div>`).join('')}<p class="muted">Đang có ${S.bag[n]||0} món hoàn chỉnh.</p>${ok?btn('craft','Đổi 2 mảnh thành món này',n,'btn primary'):''}${btn('buy','Thêm món hoàn chỉnh có sẵn',n)}${btn('alias',ic('edit')+'Sửa biệt danh',n)}</div>`)}
+function seeBoard(i){
+ mode='board';let r=rate(C[i],i),{c,team,slots}=r;modal(esc(c.name),`<div class="stack"><p class="muted">${c.style} · Roll cấp ${c.roll} · Hạng TB ${num(c.avg,2)} · Top 4 ${num(c.top)}%</p>${roster(team)}<small>✓ Đang có · ◇ Cần mở khóa</small>${btn('mark',S.bans.includes(i)?'Bỏ đánh dấu bị tranh':'Đánh dấu bị tranh (−15)',i)}<div><h3>Trang bị theo tướng</h3>${slots.map(itemLine).join('')}</div></div>`)
+}
+
+// Nhận dạng một tên mỗi lượt. Không dùng đáp án bài thử để thu hẹp từ điển.
+function dist(a,b){
+ let row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){let prev=row;row=[i];for(let j=1;j<=b.length;j++)row[j]=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]!==b[j-1]?1:0))}
+ return row[b.length]
+}
+function choose(alts){
+ let texts=alts.map(v=>norm(v.text));
+ let list=names.map(n=>{
+  let words=[n,...nick(n).split(',')].map(norm).filter(Boolean),best=-1,at=0;
+  texts.forEach((a,i)=>{for(let b of words){
+   let s=(1-dist(a,b)/Math.max(a.length,b.length))-.025*i;
+   if(s>best){best=s;at=i}
+  }});return {n,best,at}
+ }).sort((a,b)=>b.best-a.best);
+ let [a,b]=list,conf=alts[0].confidence,len=texts[0].length;
+ let sure=a.at===0&&a.best-b.best>=.14&&(a.best===1||len>=9&&a.best>=.9&&conf>=.85)&&
+   (conf==null||conf===0||conf>=.76)&&len>=3;
+ return {sure,first:a.n,near:list.slice(0,4).map(z=>z.n)}
+}
+function voiceSelect(n){
+ let removing=!!(U[n]?S.own.includes(n):S.bag[n]);
+ if(U[n])flip(S.own,n);else if(S.bag[n]){if(--S.bag[n]===0)delete S.bag[n]}else S.bag[n]=1;
+ change();closeDlg();notify(removing?'Đã bỏ '+n:'Đã chọn '+n)
+}
+function speechPanel(msg='',on=false){
+ let title=lastVoice?`<div class="note">Đã nghe “${esc(lastVoice)}”</div>`:'';
+ modal('Nhập giọng nói',`<div class="center">${title}<button class="bigmic ${on?'listening':''}" data-a="${on?'stop':'listen'}" aria-label="${on?'Dừng':'Bắt đầu nghe'}">${ic(on?'stop':'mic')}</button><p role="status">${esc(msg||'Đọc tên một tướng hoặc món đồ')}</p></div>
+ ${candidates.length?`<div class="pickgrid" style="margin-top:14px">${candidates.map(n=>btn('choose',(U[n]?avatar(n):gem(n))+esc(n),n,'pick')).join('')}</div>`:''}
+ <div class="rule"></div><div class="row between">${btn('aliases','Sửa biệt danh','','txt') }${btn('micHelp','Cách mở mic','','txt')}</div><p class="muted">Đọc từng tên. Tên rõ sẽ được chọn ngay. Đọc lại hoặc chạm trên bàn để bỏ.</p>`)
+}
+const micErrors={'not-allowed':'Chưa được cấp quyền mic hoặc nhận dạng giọng nói. Mở bằng HTTPS và cho phép truy cập.','service-not-allowed':'Trình duyệt chặn dịch vụ giọng nói. Thử Safari hoặc Chrome qua HTTPS.','no-speech':'Chưa nghe được tiếng. Chạm mic và đọc lại.','audio-capture':'Không truy cập được mic. Kiểm tra quyền hoặc ứng dụng khác đang dùng mic.','network':'Không kết nối được dịch vụ giọng nói. Hãy kiểm tra mạng.','language-not-supported':'Thiết bị chưa hỗ trợ nhận dạng tiếng Việt.','aborted':'Đã dừng nghe.'};
+function listen(test=false){
+ stop();lastVoice='';candidates=[];if(!test)mode='voice';
+ const update=(msg,on=false)=>{if(test){testMsg=msg;testPage(on)}else speechPanel(msg,on)};
+ let API=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!API)return update('Trình duyệt này thiếu Web Speech API. Hãy dùng Safari trên iPhone hoặc Chrome trên Android. Bấm tay vẫn hoạt động.');
+ if(!window.isSecureContext)return update('Cần mở bản HTTPS để cấp quyền mic.');
+ try{
+ let rec=new API();recording=rec;rec.lang='vi-VN';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=5;
+ rec.onresult=e=>{
+  if(recording!==rec)return;
+  let out=e.results[e.resultIndex||0];if(!out||out.isFinal===false)return;
+  let alts=Array.from(out,v=>({text:v.transcript.trim(),confidence:v.confidence})).filter(v=>norm(v.text));
+  recording=null;if(!alts.length)return update('Không nghe rõ, hãy thử lại.');
+  lastVoice=alts[0].text;let {sure,first,near}=choose(alts);
+  if(test){let target=D.test[rounds.length];rounds.push({target,heard:lastVoice,result:sure?first:'Chưa chắc',correct:sure&&target===first});testMsg='';if(rounds.length===D.test.length){lastTest=rounds.filter(r=>r.correct).length;save()}testPage();return}
+  S.heard=lastVoice;change();if(sure)voiceSelect(first);else{candidates=near;update('Chưa chắc. Chạm đúng tên hoặc đọc lại.')}
+ };
+ rec.onerror=e=>{if(recording===rec){recording=null;update(micErrors[e.error]||'Lỗi giọng nói. Thử lại trên HTTPS.')}};
+ rec.onend=()=>{if(recording===rec){recording=null;update('Không có kết quả. Chạm để thử lại.')}};
+ update('Đang nghe…',true);rec.start()
+ }catch{recording=null;update('Không mở được mic. Kiểm tra quyền và mở lại bản HTTPS.')}
+}
+function testPage(on=false){
+ let k=rounds.length,n=D.test.length,right=rounds.filter(r=>r.correct).length;
+ main.innerHTML=`<section class="secondary panel stack"><div class="row between"><h2>Thử mic</h2>${btn('aliases',ic('edit')+'Biệt danh','','txt row')}</div>
+ <div class="center stack"><div class="row between"><b>${k}/${n} tên</b><b class="accent">${k?Math.round(right/k*100)+'% đúng':'Tiếng Việt'}</b></div><progress value="${k}" max="${n}"></progress>
+ ${k===n?`<h1>${right}/${n} · ${Math.round(100*right/n)}% đúng</h1>`:`<div class="sub">Chạm mic rồi đọc tên này</div><h1>${D.test[k]}</h1><button class="bigmic ${on?'listening':''}" data-a="${on?'stop':'test'}" aria-label="Thử đọc">${ic(on?'stop':'mic')}</button>`}
+ <p role="status" class="accent">${esc(testMsg||(!k?'Mỗi lần chạm đọc một tên.':k<n?'Đã ghi nhận. Đọc tiếp tên phía trên.':'Đã hoàn thành bài thử.'))}</p>
+ </div><p class="note">Chỉ tính đúng khi app tự chọn trúng tên. Kết quả chưa chắc tính là sai. Lỗi mic hoặc mạng được thử lại. Bài thử không thay đổi bàn đấu.${lastTest!==null?' Lần hoàn tất gần nhất đúng '+lastTest+'/'+n+'.':''}</p>
+ <div class="row between">${btn('micHelp','Cách mở mic','','txt') }${k?btn('retry','Thử lại từ đầu','','txt'):''}</div>
+ ${[...rounds].reverse().map(r=>`<div class="listbtn"><div class="grow">${esc(r.target)}<small>Nghe “${esc(r.heard)}” · ${esc(r.result)}</small></div>${tag(r.correct?'Đúng':'Sai',r.correct?'good':'orange')}</div>`).join('')}</section>`
+}
+function editAlias(n){stop();aliasFor=n;mode='alias';modal('Sửa biệt danh',`<div class="stack"><h3>${esc(n)}</h3><label>Tên đọc, cách nhau bằng dấu phẩy<input type="text" id="nick" maxlength="240" value="${esc(nick(n))}"></label><p class="muted">Tên gốc luôn được giữ. Nếu hai tên trùng cách đọc, app sẽ hỏi lại.</p>${btn('default','Khôi phục cách đọc gợi ý')}</div>`,btn('saveAlias','Lưu biệt danh','','btn primary full'))}
+function micHelp(){
+ stop();mode='help';modal('Mở mic trên điện thoại',`<div class="prose"><h3>iPhone · Safari</h3><p>Mở đường dẫn HTTPS riêng tư trong Safari, đăng nhập nếu được hỏi. Bật Siri nếu cần. Chạm Mic, cho phép dùng mic và nhận dạng giọng nói. Nếu đã từ chối, mở menu trang trong Safari, vào Cài đặt trang web và cho phép mic.</p><h3>Android · Chrome</h3><p>Mở đường dẫn HTTPS bằng Chrome. Chạm Mic và chọn Cho phép. Nếu bị chặn, kiểm tra quyền Micrô trong Cài đặt trang web của Chrome và quyền ứng dụng Chrome trong Android.</p><h3>Quyền riêng tư và kết nối</h3><p>Bấm tay, tra cứu và tính điểm chạy ngoại tuyến trong tệp HTML khi trình duyệt chạy JavaScript. Bản xem trước của ứng dụng Tệp hoặc ứng dụng nhắn tin có thể không chạy được. Đường dẫn riêng cần mạng khi mở.</p><p>Web Speech API dùng vi-VN và yêu cầu tối đa 5 phương án. Trình duyệt có thể trả ít hơn, cần mạng hoặc gửi âm thanh đến dịch vụ nhận dạng của thiết bị. App không lưu âm thanh. Câu nghe gần nhất được lưu cùng ván. Khả năng hỗ trợ tùy trình duyệt.</p><a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition" target="_blank" rel="noopener">Tài liệu Web Speech API</a></div>`)
+}
+function info(){
+ mode='info';modal('Dữ liệu & cách tính',`<div class="prose"><h3>Mùa ${D.set} · ${D.title}</h3><p>Bản ${D.patch} tại Việt Nam, cập nhật giữa bản 18/12/2026. Lấy dữ liệu ngày ${D.date}, thống kê lúc 18:00 giờ Việt Nam. Dữ liệu cố định trong tệp, không tự cập nhật.</p>
+ <p>${heroes.length} tướng, ${Object.keys(T).length} tộc/hệ, ${gear.length} công thức (36 món thường, 16 Ấn, 3 món Chiến Thuật Gia). Không gồm đồ đặc biệt không ghép được. Tên và biểu tượng rút gọn để dùng ngoại tuyến. ◇ là tướng cần mở khóa. Mốc tộc/hệ là mốc tham khảo, không tính nhiệm vụ Kim Cương.</p>
+ <p>${C.length} đội từ MetaTFT.lol, Bạch Kim trở lên. Nguồn không tách số liệu Việt Nam hoặc công bố số trận từng đội ở bảng này. Đã loại Ahri Biên Đạo thiếu số liệu và 4 đội Ahri/Seraphine thiếu tướng cùng tên trong danh sách.</p>
+ <h3>Điểm phù hợp · 0 đến 100</h3><p>Không phải xác suất thắng. Mỗi phần làm tròn trước khi cộng.</p>
+ <p><b>Đồ · 40 điểm.</b> Tính tối đa 3 món quy đổi. Theo thứ tự tướng trong bảng đồ, mỗi món có sẵn hoặc ghép được tính 1 / 0,85 / 0,78 / 0,70 món tương ứng. Có một mảnh tính 30% trọng số. Chọn cách ghép có tổng trọng số cao nhất trước, sau đó phân mảnh lẻ. Không dùng lại một mảnh hai lần. Chỉ đồ trong bảng gợi ý của đội mới có điểm. Ấn và đồ Chiến Thuật Gia dùng để tra cứu, không cộng riêng.</p>
+ <p><b>Tướng · 30 điểm.</b> Hai tướng đầu bảng đồ có trọng số lần lượt 3 và 2, các tướng khác là 1. Lấy 30 nhân tổng trọng số tướng khớp chia tổng trọng số cả đội. Không xét sao hay số bản sao.</p>
+ <p><b>Meta · 30 điểm.</b> Hạng trung bình càng thấp càng tốt và tỷ lệ top 4 càng cao càng tốt. Mỗi chỉ số quy đổi tuyến tính từ 0 đến 15 theo mức thấp nhất và cao nhất trong ${C.length} đội.</p>
+ <p><b>Bị tranh · trừ 15 điểm</b> cho đội đã đánh dấu, tối thiểu 0 điểm. Nếu bằng điểm, ưu tiên hạng TB thấp rồi top 4 cao. Máu chỉ thay đổi gợi ý giữ bàn và thứ tự tướng cần tìm, không đổi trọng số.</p>
+ <h3>Nguồn đối chiếu</h3>${Object.entries(D.sources).map(([n,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}
+ <p>Ứng dụng cá nhân độc lập, không kết nối game, không đọc màn hình hay điều khiển trò chơi. Lịch sử và biệt danh nằm trên trình duyệt này, không đồng bộ giữa tệp và bản web.</p>${btn('micHelp','Hướng dẫn mic và chế độ ngoại tuyến','','btn mint full')}</div>`)
+}
+function journal(){
+ let avg=logs.reduce((a,r)=>a+r.rank,0)/(logs.length||1),top=logs.filter(r=>r.rank<=4).length;
+ main.innerHTML=`<section class="secondary panel stack"><div class="row between"><h2>Nhật ký</h2>${btn(S.ranked?'new':'log',ic(S.ranked?'reset':'cup')+(S.ranked?'Ván mới':'Ghi hạng'),'','btn primary')}</div>
+ <div class="row wrap">${tag(logs.length+' ván')}${logs.length?tag('TB '+num(avg,2),'mint')+tag('Top 4 · '+num(100*top/logs.length)+'%','mint'):''}</div>
+ <div>${logs.map((r,i)=>`<div class="row log">${tag('#'+r.rank,r.rank<=4?'good':'orange')}<div class="grow"><b>${esc(r.name)}</b><br><small>${esc(r.when)}</small></div>${btn('delete','Xóa',i,'txt')}</div>`).join('')||'<p class="note">Chưa ghi ván nào. Sau khi chơi, chọn đội thực tế và chạm hạng từ 1 đến 8.</p>'}</div>
+ <p class="muted">Chỉ lưu trên trình duyệt này. Đổi thiết bị, đổi nơi mở hoặc xóa dữ liệu web có thể làm mất nhật ký.</p></section>`
+}
+function logDialog(reset=false){
+ if(S.ranked)return go(3);
+ mode=reset?'end':'log';let arr=rank().map(r=>r.c.name);
+ modal('Ghi hạng sau ván',`<div class="stack"><label>Đội hình thực tế<select id="played">${options(['Đội khác',...arr],arr[0])}</select></label><p>Chạm hạng để lưu${reset?' và bắt đầu ván mới':''}</p><div class="ranks">${Array.from({length:8},(_,i)=>btn('place','#'+(i+1),i+1,i<4?'mint':'btn')).join('')}</div></div>`)
+}
+function fresh(){closeDlg();S=blank();openCards.clear();save();go(0);notify('Đã bắt đầu ván mới')}
+function newGame(){
+ stop();mode='new';modal('Bắt đầu ván mới?',`<div class="stack"><p>Đặt lại máu, đồ, tướng và đội bị tranh. Nhật ký cùng biệt danh vẫn được giữ.</p>${!S.ranked?btn('end','Ghi hạng rồi tạo ván mới','','btn primary'):''}${btn('reset',S.ranked?'Tạo ván mới':'Tạo ván mới, bỏ qua ghi hạng','',S.ranked?'btn primary':'btn outline')}</div>`)
+}
+function pickChange(){change();if(dlg.open)fill();else if(tab===1)refList()}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('[data-a]');if(!b)return;
+ let {a,v}=b.dataset,i=Number(v);
+ switch(a){
+ case 'tab':go(i);break;
+ case 'new':newGame();break;
+ case 'reset':fresh();break;
+ case 'close':closeDlg();break;
+ case 'info':info();break;
+ case 'add':add(v);if(dlg.open)fill();break;
+ case 'remove':add(v,-1);break;
+ case 'own':flip(S.own,v);pickChange();break;
+ case 'ban':case 'unban':flip(S.bans,i);pickChange();break;
+ case 'units':case 'items':case 'bans':case 'aliases':stop();picker(a);break;
+ case 'cost':cost=i;document.querySelectorAll('.filter button').forEach(t=>t.classList.toggle('sel',Number(t.dataset.v)===cost));fill();break;
+ case 'lookup':lookup=i;filter='';cost=0;trait='';part=-1;reference();break;
+ case 'expand':if(openCards.has(i))openCards.delete(i);else openCards.add(i);results();break;
+ case 'show':$('results').scrollIntoView();break;
+ case 'back':window.scrollTo(0,0);break;
+ case 'board':seeBoard(i);break;
+ case 'mark':flip(S.bans,i);change();closeDlg();notify(S.bans.includes(i)?'Đã đánh dấu bị tranh':'Đã bỏ đánh dấu');break;
+ case 'recipe':recipe(v);break;
+ case 'craft':{let [x,y]=I[v].map(k=>P[k]);if(!(S.bag[x]&&S.bag[y]>(x===y?1:0)))break;for(let n of [x,y])if(!--S.bag[n])delete S.bag[n]} // fall through
+ case 'buy':add(v);closeDlg();notify('Đã thêm '+v);break;
+ case 'unit':seeUnit(v);break;
+ case 'toggleUnit':flip(S.own,v);closeDlg();pickChange();notify(S.own.includes(v)?'Đã thêm '+v:'Đã bỏ '+v);break;
+ case 'voice':case 'listen':listen();break;
+ case 'stop':stop();if(tab===2){testMsg='Đã dừng.';testPage()}else speechPanel('Đã dừng.');break;
+ case 'micHelp':micHelp();break;
+ case 'test':listen(true);break;
+ case 'choose':voiceSelect(v);break;
+ case 'retry':stop();rounds=[];testMsg='';testPage();break;
+ case 'alias':editAlias(v);break;
+ case 'default':$('nick').value=D.aliases[aliasFor]||'';break;
+ case 'saveAlias':aliases[aliasFor]=$('nick').value.trim();save();closeDlg();notify('Đã lưu cách đọc của '+aliasFor);break;
+ case 'log':case 'end':logDialog(a==='end');break;
+ case 'place':{if(S.ranked)break;let reset=mode==='end';logs.unshift({rank:i,name:$('played').value,when:new Date().toLocaleString('vi-VN'),id:Date.now()});S.ranked=logs[0].id;save();if(reset)fresh();else go(3);break}
+ case 'delete':mode='delete';modal('Xóa kết quả?',`<p>${esc(logs[i].name)} · Hạng ${logs[i].rank}</p>`,btn('erase','Xóa ván này',i,'btn full orange'));break;
+ case 'erase':if(logs[i].id===S.ranked)S.ranked=false;logs.splice(i,1);save();closeDlg();journal();break
+ }
+});
+document.addEventListener('input',e=>{
+ let el=e.target;if(el.id==='search'){filter=el.value;fill()}
+ if(['hp','health'].includes(el.id)&&el.value!==''){
+ S.hp=Math.max(1,Math.min(100,Math.round(+el.value)||1));$('hp').value=S.hp;if(el.id==='hp')$('health').value=S.hp;save();results()
+ }
+});
+document.addEventListener('change',e=>{
+ let el=e.target;if(el.id==='health')el.value=S.hp;
+ if(el.id==='trait'){trait=el.value;fill()}if(el.id==='part'){part=+el.value;refList()}
+});
+window.addEventListener('pagehide',stop);$('new').setAttribute('aria-label','Ván mới');render();
+
+</script></body></html>
